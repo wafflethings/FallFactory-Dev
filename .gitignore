@@ -26,6 +26,7 @@ build/
 bld/
 [Bb]in/
 [Oo]bj/
+[Pp]ackages/
 msbuild.log
 msbuild.err
 msbuild.wrn
