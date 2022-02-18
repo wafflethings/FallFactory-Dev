@@ -258,11 +258,11 @@ namespace FGTools_Internal
             Object.DontDestroyOnLoad(loading);
             loading.SetActive(false);
 
-       //     GameObject zamne = assetBundle.LoadAsset("Pause Menu").Cast<GameObject>();
-        //    cool = GameObject.Instantiate(zamne);
-           // cool.name = "PauseMenu";
-        //    Object.DontDestroyOnLoad(cool);
-        //    cool.SetActive(false);
+            GameObject zamne = assetBundle.LoadAsset("Pause Menu").Cast<GameObject>();
+            cool = GameObject.Instantiate(zamne);
+            cool.name = "PauseMenu";
+            Object.DontDestroyOnLoad(cool);
+            cool.SetActive(false);
 
             MelonLogger.Msg("mmclick");
 
@@ -270,7 +270,7 @@ namespace FGTools_Internal
 
             ShowAwesome();
 
-        /*    Action act = () => MelonCoroutines.Start(EnableEditor(true));
+            Action act = () => MelonCoroutines.Start(EnableEditor(true));
             UnityAction ua = (UnityAction)act;
 
             act = () => cool.SetActive(false);
@@ -280,18 +280,18 @@ namespace FGTools_Internal
             act = () => MelonCoroutines.Start(Aweasome());
             ua = (UnityAction)act;
             cool.ChildByName("Exit").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-       */}
+       }
 
-    //    System.Collections.IEnumerator Aweasome()
-  //      {
-        //    SceneManager.LoadScene("StartUp");
-        //    if (SceneManager.GetActiveScene().name != "StartUp")
-        //    {
-          //      yield return new WaitForSeconds(0.1f);
-       //     }
-         //   ShowAwesome();
-         //   cool.SetActive(false);
-       //}
+        System.Collections.IEnumerator Aweasome()
+        {
+            SceneManager.LoadScene("StartUp");
+            if (SceneManager.GetActiveScene().name != "StartUp")
+            {
+               yield return new WaitForSeconds(0.1f);
+            }
+            ShowAwesome();
+            cool.SetActive(false);
+       }
 
         void ShowAwesome()
         {
@@ -341,13 +341,13 @@ namespace FGTools_Internal
             wipeScenes = true;
             SceneManager.LoadScene("FallGuy_DodgeFall");
             yield return new WaitForSeconds(1f);
-            //       if (SceneManager.GetActiveScene().name != "FallGuy_DodgeFall")
-            //      {
-            //          yield return new WaitForSeconds(0.1f);
-            //     }
+            if (SceneManager.GetActiveScene().name != "FallGuy_DodgeFall")
+            {
+                 yield return new WaitForSeconds(0.1f);
+            }
             GameObject introCams = GameObject.Find("IntroCams");
             introCams.active = false;
-         //   yield return new WaitForSeconds(1f); 
+            yield return new WaitForSeconds(1f); 
             LoadFromAssetbundle();
             Load();
             Object.Destroy(GameObject.Find("----------------GAMEPLAY"));
@@ -405,15 +405,15 @@ namespace FGTools_Internal
 
         public override void OnUpdate()
         {
-         //   if (levelSelected != null)
-         //   {
+            if (levelSelected != null)
+            {
              //   RPCHandler.Ln2 = levelSelected;
-         //   }
+            }
 
-       //     if (Input.GetKeyDown(KeyCode.P))
-      //      {
-       //         
-        //    }
+            if (Input.GetKeyDown(KeyCode.P))
+            {
+                
+            }
 
             if (GameObject.Find("UICanvas_v2") != null)
             {
@@ -521,6 +521,7 @@ namespace FGTools_Internal
             {
                 try
                 {
+                    if(Input.GetKeyDown(KeyCode.Escape)) { cool.SetActive(true);  }
                     cameraDirector.HandlePlayerCameraControls();
                 }
                 catch
@@ -712,9 +713,9 @@ namespace FGTools_Internal
                 SceneManager.LoadScene("FallGuy_DodgeFall");
                 goDoEditor = true;
             } 
-     //       if (SceneManager.GetActiveScene().name != "FallGuy_DodgeFall") {
+            if (SceneManager.GetActiveScene().name != "FallGuy_DodgeFall") {
                 yield return new WaitForSeconds(0.1f);
-     //       }
+            }
             MelonLogger.Msg("i guzzle cum");
             GameObject introCams = GameObject.Find("IntroCams");
             introCams.active = false;
@@ -795,7 +796,7 @@ namespace FGTools_Internal
                     newObj = GameObject.Instantiate(foundObject);
                     newObj.name = preloadSaveName;
                     newObj.transform.position = new Vector3(999999999999999999, 99999999999999999, 999999999999999999);
-                    Object.DontDestroyOnLoad(newObj);
+                //    Object.DontDestroyOnLoad(newObj);
                     MelonLogger.Msg("cheeseburger in the mailbox\nbitch");
                     break;
                 }
