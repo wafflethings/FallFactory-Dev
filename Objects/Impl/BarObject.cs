@@ -22,7 +22,7 @@ namespace FG_Level_Loader
             return name;
         }
 
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             BarObject bo = new BarObject();
             bo.pos = pos;
@@ -31,6 +31,7 @@ namespace FG_Level_Loader
             bo.speed = new Vector3(0, 8, 0);
             bo.Update(Loader.globalGameStateClient);
             Loader.loList.Add(bo);
+            return bo;
         }
 
         public override void Save(List<LevelObject> objectList)

@@ -11,11 +11,12 @@ namespace FGTools_Internal
 	public class EditorArrowClick : MonoBehaviour
 	{
 		int muga = 0;
-		bool down = false;
+		public bool down = false;
 		GameObject sussy;
 		Vector3 target;
 		bool canDoClick = true;
 		Quaternion targetArrow;
+		int ChangeBy = Screen.height / 1080 * 160;
 		public EditorArrowClick(IntPtr obj0) : base(obj0)
 		{
 		}
@@ -39,11 +40,11 @@ namespace FGTools_Internal
 
 			if (down)
 			{
-				target = target + new Vector3(0, -160, 0);
+				target = target + new Vector3(0, ChangeBy * -1, 0);
 			}
 			else
 			{
-				target = target + new Vector3(0, 160, 0);
+				target = target + new Vector3(0, ChangeBy, 0);
 			}
 			down = !down;
 			MelonLogger.Msg("amoug");

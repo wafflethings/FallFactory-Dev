@@ -17,7 +17,7 @@ namespace FG_Level_Loader
 
         GameObject gameObjectType = GameObject.CreatePrimitive(PrimitiveType.Cube); // when creating, what gameobject should it make?
         String name = "Cube"; // when instantiating, what should the object be named?
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             CubeObject co = new CubeObject();
             co.pos = pos;
@@ -27,6 +27,7 @@ namespace FG_Level_Loader
             catch { co.colour = new Color(0.2978f, 0.6573f, 0.9151f); }
             co.Update(Loader.globalGameStateClient);
             Loader.loList.Add(co);
+            return co;
         }
 
         public override string Name()
@@ -47,6 +48,7 @@ namespace FG_Level_Loader
 
         public override void Update(GlobalGameStateClient ggsc)
         {
+            Draggable = true;
             if (self == null)
             {
                 gameObjectType.transform.position += gameObjectType.transform.forward * 999999; // have to do this because for some weird reason the only way to get a PrimitiveType to a gameobject is with CreatePrimitive

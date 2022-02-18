@@ -18,7 +18,7 @@ namespace FG_Level_Loader
         GameObject gameObjectType; // when creating, what gameobject should it make?
         String name = "Lily"; // when instantiating, what should the object be named?
 
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             LilyObject llo = new LilyObject();
             llo.pos = pos;
@@ -27,6 +27,7 @@ namespace FG_Level_Loader
             llo.bounce = new Vector3(0, 20, 0);
             llo.Update(Loader.globalGameStateClient);
             Loader.loList.Add(llo);
+            return llo;
         }
 
         public override string Name()

@@ -33,12 +33,19 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="DiscordSDK\ActivityManager.cs" />
     <Compile Include="Components\CheckPt.cs" />
     <Compile Include="Components\Interactor.cs" />
     <Compile Include="Components\EditorArrowClick.cs" />
     <Compile Include="Components\SpeedrunTimer.cs" />
     <Compile Include="Components\RPCHandler.cs" />
+    <Compile Include="DiscordSDK\Constants.cs" />
+    <Compile Include="DiscordSDK\Core.cs" />
+    <Compile Include="DiscordSDK\ImageManager.cs" />
+    <Compile Include="DiscordSDK\LobbyManager.cs" />
+    <Compile Include="ObjectPick.cs" />
     <Compile Include="Objects\Impl\CheckptObject.cs" />
+    <Compile Include="Objects\Impl\GravityObject.cs" />
     <Compile Include="Objects\Impl\SlopeObject.cs" />
     <Compile Include="Objects\Impl\SlimeObject.cs" />
     <Compile Include="Objects\Impl\DeathObject.cs" />
@@ -53,6 +60,8 @@
     <Compile Include="Objects\LevelObject.cs" />
     <Compile Include="Loader.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="DiscordSDK\StorageManager.cs" />
+    <Compile Include="DiscordSDK\StoreManager.cs" />
     <Compile Include="Utils.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -141,9 +150,6 @@
     <Reference Include="DeviceIO, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>F:\Fall Factory\depots\1097151\7843631\MelonLoader\Managed\DeviceIO.dll</HintPath>
-    </Reference>
-    <Reference Include="DiscordRPC, Version=1.0.175.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>packages\DiscordRichPresence.1.0.175\lib\net35\DiscordRPC.dll</HintPath>
     </Reference>
     <Reference Include="DOTween, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>

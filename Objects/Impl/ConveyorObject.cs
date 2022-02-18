@@ -23,7 +23,7 @@ namespace FG_Level_Loader
         {
             return name;
         }
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             ConveyorObject coo = new ConveyorObject();
             coo.pos = pos;
@@ -33,6 +33,8 @@ namespace FG_Level_Loader
             coo.speed = 1f;
             coo.Update(Loader.globalGameStateClient);
             Loader.loList.Add(coo);
+            Utils.ConvertToSize(self, Loader.selectionCube);
+            return coo;
         }
 
         public override void Save(List<LevelObject> objectList)

@@ -18,7 +18,7 @@ namespace FG_Level_Loader
 
         GameObject gameObjectType; // when creating, what gameobject should it make?
         String name = "Slope"; // when instantiating, what should the object be named?
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             SlopeObject co = new SlopeObject();
             co.pos = pos;
@@ -28,6 +28,7 @@ namespace FG_Level_Loader
             catch { co.colour = new Color(0.2978f, 0.6573f, 0.9151f); }
             co.Update(Loader.globalGameStateClient);
             Loader.loList.Add(co);
+            return co;
         }
 
         public override string Name()

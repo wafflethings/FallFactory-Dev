@@ -1,5 +1,4 @@
-﻿using DiscordRPC;
-using MelonLoader;
+﻿using MelonLoader;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -24,12 +23,17 @@ namespace FG_Level_Loader
 
         public void Update()
         {
-            string bruj;
+            try
+            {
+                string bruj;
 
-            string[] wot = Yeah.Elapsed.TotalSeconds.ToString().Split('.');
-            bruj = wot[0] + "'" + wot[1].Substring(0, 2);
+                string[] wot = Yeah.Elapsed.TotalSeconds.ToString().Split('.');
+                bruj = wot[0] + "'" + wot[1].Substring(0, 2);
 
-            GetComponent<UnityEngine.UI.Text>().text = bruj;
+                GetComponent<UnityEngine.UI.Text>().text = bruj;
+            } catch
+            {
+            }
         }
     }
 }

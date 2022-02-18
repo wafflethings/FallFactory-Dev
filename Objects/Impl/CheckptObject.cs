@@ -21,7 +21,7 @@ namespace FG_Level_Loader
         {
             return name;
         }
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             CheckptObject cpo = new CheckptObject();
             cpo.pos = pos;
@@ -30,6 +30,7 @@ namespace FG_Level_Loader
             cpo.colour = new Color(0.3f, 5, 0);
             cpo.Update(Loader.globalGameStateClient);
             Loader.loList.Add(cpo);
+            return cpo;
         }
 
         public override void Save(List<LevelObject> objectList)

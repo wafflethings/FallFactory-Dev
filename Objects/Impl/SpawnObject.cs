@@ -13,7 +13,7 @@ namespace FG_Level_Loader
     {
         GameObject gameObjectType = GameObject.CreatePrimitive(PrimitiveType.Cube); // when creating, what gameobject should it make?
         String name = "Spawn"; // when instantiating, what should the object be named?
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             SpawnObject so = new SpawnObject();
             so.pos = pos;
@@ -21,6 +21,7 @@ namespace FG_Level_Loader
             so.rotation = Loader.selectionCube.transform.rotation;
             so.Update(Loader.globalGameStateClient);
             Loader.loList.Add(so);
+            return so;
         }
 
         public override string Name()
@@ -50,7 +51,7 @@ namespace FG_Level_Loader
             self.name = name;
             self.transform.position = pos;
             self.transform.rotation = rotation;
-            self.transform.localScale = new Vector3(0, 0, 0); // set all the object-specific properties here
+           // self.transform.localScale = new Vector3(0, 0, 0); // set all the object-specific properties here
 
             GameObject.Destroy(self.GetComponent<BoxCollider>());
 

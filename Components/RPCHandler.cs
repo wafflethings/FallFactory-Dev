@@ -1,5 +1,4 @@
-﻿using DiscordRPC;
-using MelonLoader;
+﻿using MelonLoader;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,10 +10,15 @@ namespace FG_Level_Loader
 {
     internal class RPCHandler : MonoBehaviour
     {
-        private DiscordRpcClient client;
-        private RichPresence presence;
-        private Timestamps timestamps;
-        private Assets assets;
+        Discord.Discord discord;
+        Discord.ActivityManager ActivityManager;
+
+        public static string Ln1 = "FG Level Editor";
+        public static string Ln2 = "Currently loading!";
+        public static string BigImg = "largelogotext";
+        public static string SmallImg = "";
+        public static long Yes = 0;
+
         public RPCHandler(IntPtr obj0) : base(obj0)
         {
         }
@@ -25,32 +29,50 @@ namespace FG_Level_Loader
             MelonCoroutines.Start(RP());
         }
 
+        System.Collections.IEnumerator RefreshRP()
+        {
+            while (true)
+            {
+                var Activity = new Discord.Activity
+                {
+                    Details = Ln1,
+                    State = Ln2,
+                    Assets =
+                    {
+                        LargeImage = BigImg,
+                        SmallImage = SmallImg,
+                        LargeText = "Fall Factory by Waffle"
+                    },
+                    Timestamps =
+                    {
+                        Start = Yes
+                    }
+                };
+
+                ActivityManager.UpdateActivity(Activity, (res) =>
+                {
+                    if (res == Discord.Result.Ok)
+                    {
+                        MelonLogger.Msg("discord set");
+                    }
+                    else
+                    {
+                        MelonLogger.Msg("discord fail");
+                    }
+                });
+                yield return new WaitForSeconds(8f);
+            }
+        }
         System.Collections.IEnumerator RP()
         {
-            client = new DiscordRpcClient(
-            "930948694805729372"
-            );
-            client.Initialize();
-            timestamps = new Timestamps();
-            timestamps.Start = DateTime.Today;
-            timestamps.End = DateTime.Now;
+            discord = new Discord.Discord(930948694805729372, (UInt64)Discord.CreateFlags.NoRequireDiscord);
+            ActivityManager = discord.GetActivityManager();
+            MelonCoroutines.Start(RefreshRP());
 
             while (true)
             {
-                MelonLogger.Msg("in rpc loop");
-                yield return new WaitForSeconds(5f);
-                presence = new RichPresence();
-                presence.Details = "yeah";
-                presence.State = "test thnig";
-
-                assets = new Assets();
-                assets.LargeImageKey = "largetextlogo";
-                assets.LargeImageText = "Fall Factory";
-                presence.Timestamps = timestamps;
-                presence.Assets = assets;
-
-
-                client.SetPresence(presence);
+                discord.RunCallbacks();
+                yield return null;
             }
         }
     }

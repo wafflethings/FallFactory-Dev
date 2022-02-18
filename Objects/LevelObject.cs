@@ -15,6 +15,7 @@ namespace FG_Level_Loader
         public Vector3 pos;
         public Vector3 scale;
         public Quaternion rotation;
+        public bool Draggable = false;
         public virtual String Name()
         {
             return "";
@@ -48,9 +49,9 @@ namespace FG_Level_Loader
 
         }
 
-        public virtual void Create(Vector3 pos)
+        public virtual LevelObject Create(Vector3 pos)
         {
-
+            return null;
         }
     }
 }

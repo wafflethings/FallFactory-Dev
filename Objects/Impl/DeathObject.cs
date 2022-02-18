@@ -17,7 +17,7 @@ namespace FG_Level_Loader
 
         GameObject gameObjectType = GameObject.CreatePrimitive(PrimitiveType.Cube); // when creating, what gameobject should it make?
         String name = "Death"; // when instantiating, what should the object be named?
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             DeathObject dtho = new DeathObject();
             dtho.pos = pos;
@@ -27,6 +27,7 @@ namespace FG_Level_Loader
             catch { dtho.colour = new Color(0.2978f, 0.6573f, 0.9151f); }
             dtho.Update(Loader.globalGameStateClient);
             Loader.loList.Add(dtho);
+            return dtho;
         }
 
         public override string Name()

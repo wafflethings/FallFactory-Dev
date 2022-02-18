@@ -12,12 +12,25 @@ namespace FG_Level_Loader
 {
     static class Utils
     {
+        public static Texture2D TexByName(string amog)
+        {
+            AssetBundle assetBundle = Resources.FindObjectsOfTypeAll<AssetBundle>()[0];
+            return assetBundle.LoadAsset(amog).Cast<Texture2D>();
+        }
         public static void ChangeAlpha(this Material mat, float alphaValue)
         {
             Color oldColor = mat.color;
             Color newColor = new Color(oldColor.r, oldColor.g, oldColor.b, alphaValue);
             mat.SetColor("_Color", newColor);
         }
+
+
+        public static void Resize(this GameObject from, float amount, Vector3 direction)
+        {
+            from.transform.position += direction * amount / 2; // Move the object in the direction of scaling, so that the corner on ther side stays in place
+            from.transform.localScale += direction * amount; // Scale object in the specified direction
+        }
+
         public static GameObject ChildByName(this GameObject from, string name)
         {
             List<GameObject> children = new List<GameObject>();

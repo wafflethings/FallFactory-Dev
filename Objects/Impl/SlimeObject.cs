@@ -15,7 +15,7 @@ namespace FG_Level_Loader
     {
         GameObject gameObjectType = GameObject.CreatePrimitive(PrimitiveType.Cube); // when creating, what gameobject should it make?
         String name = "Slime"; // when instantiating, what should the object be named?
-        public override void Create(Vector3 pos)
+        public override LevelObject Create(Vector3 pos)
         {
             SlimeObject slmo = new SlimeObject();
             slmo.pos = pos;
@@ -23,6 +23,7 @@ namespace FG_Level_Loader
             slmo.rotation = Loader.selectionCube.transform.rotation;
             slmo.Update(Loader.globalGameStateClient);
             Loader.loList.Add(slmo);
+            return slmo;
         }
 
         public override string Name()
