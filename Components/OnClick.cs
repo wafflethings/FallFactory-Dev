@@ -20,10 +20,11 @@ namespace FGTools_Internal
 			if (!selected)
 			{
 				Select();
-			} else
-            {
+			}
+			else
+			{
 				Deselect();
-            }
+			}
 		}
 
 		public void OnMouseExit()
@@ -37,23 +38,23 @@ namespace FGTools_Internal
 		}
 
 		public void Update()
-        {
+		{
 			if (!isIn && Input.GetMouseButtonDown(0) && !Input.GetKey(KeyCode.LeftShift))
 			{
 				Deselect();
 			}
-			if(selected && Input.GetKeyDown(KeyCode.Delete) && !Loader.isInGame) 
+			if (selected && Input.GetKeyDown(KeyCode.Delete) && !Loader.isInGame)
 			{
 				Delete();
 			}
-			if(Loader.isInGame)
-            {
+			if (Loader.isInGame)
+			{
 				Deselect();
-            }
+			}
 		}
 
 		public void Select()
-        {
+		{
 			if (!selected)
 			{
 				selected = true;
@@ -63,7 +64,7 @@ namespace FGTools_Internal
 		}
 
 		public void Deselect()
-        {
+		{
 			if (selected)
 			{
 				selected = false;
@@ -72,14 +73,14 @@ namespace FGTools_Internal
 		}
 
 		public void Delete()
-        {
+		{
 			Loader.loList.Remove(myLo);
 			Destroy(gameObject);
 		}
 
 		public void Start()
-        {
-			
+		{
+
 		}
 	}
 }

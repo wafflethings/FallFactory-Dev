@@ -33,6 +33,7 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Components\OnClick.cs" />
     <Compile Include="DiscordSDK\ActivityManager.cs" />
     <Compile Include="Components\CheckPt.cs" />
     <Compile Include="Components\Interactor.cs" />
@@ -46,10 +47,10 @@
     <Compile Include="ObjectPick.cs" />
     <Compile Include="Objects\Impl\CheckptObject.cs" />
     <Compile Include="Objects\Impl\GravityObject.cs" />
+    <Compile Include="Objects\Impl\CylinderObject.cs" />
     <Compile Include="Objects\Impl\SlopeObject.cs" />
     <Compile Include="Objects\Impl\SlimeObject.cs" />
     <Compile Include="Objects\Impl\DeathObject.cs" />
-    <Compile Include="Components\OnClick.cs" />
     <Compile Include="Objects\Impl\LilyObject.cs" />
     <Compile Include="Objects\Impl\BarObject.cs" />
     <Compile Include="Objects\Impl\ConveyorObject.cs" />

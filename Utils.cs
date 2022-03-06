@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using MelonLoader;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -82,9 +83,32 @@ namespace FG_Level_Loader
         }
         public static void ConvertToSize(GameObject goToConvertFrom, GameObject goToConvertTo)
         {
-            Vector3 returnVar = new Vector3(0, 0, 0);
-            returnVar = DivideVector3(goToConvertFrom.GetComponent<Renderer>().bounds.size, goToConvertTo.GetComponent<Renderer>().bounds.size);
-            goToConvertTo.transform.localScale = MultVector3(returnVar, goToConvertTo.transform.localScale);
+            try
+            {
+                MelonLogger.Msg("===CONVERSION===");
+                Bounds from = goToConvertFrom.GetComponent<MeshFilter>().mesh.bounds;
+                Bounds to = goToConvertTo.GetComponent<MeshFilter>().mesh.bounds;
+                MelonLogger.Msg("debug msg 1");
+                float xMult = from.size.x / to.size.x;
+                float yMult = from.size.y / to.size.y;
+                float zMult = from.size.z / to.size.z;
+                MelonLogger.Msg("debug msg 2");
+
+                float localScaleX = goToConvertTo.gameObject.transform.localScale.x * xMult;
+                float localScaleY = goToConvertTo.gameObject.transform.localScale.y * yMult;
+                float localScaleZ = goToConvertTo.gameObject.transform.localScale.z * zMult;
+                MelonLogger.Msg("debug msg 3");
+
+                MelonLogger.Msg(from.size.x + "|" + to.size.x + "|" + xMult);
+                MelonLogger.Msg(from.size.y + "|" + to.size.y + "|" + yMult);
+                MelonLogger.Msg(from.size.z + "|" + to.size.z + "|" + zMult);
+                goToConvertTo.transform.localScale = new Vector3(localScaleX, localScaleY, localScaleZ);
+                MelonLogger.Msg("debug msg 4");
+            }
+            catch (Exception e)
+            {
+                MelonLogger.Msg(e.ToString());
+            }
         }
     }
 }

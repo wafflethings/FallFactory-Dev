@@ -10,11 +10,9 @@ namespace FGTools_Internal
 {
 	public class EditorArrowClick : MonoBehaviour
 	{
-		int muga = 0;
 		public bool down = false;
 		GameObject sussy;
 		Vector3 target;
-		bool canDoClick = true;
 		Quaternion targetArrow;
 		int ChangeBy = Screen.height / 1080 * 160;
 		public EditorArrowClick(IntPtr obj0) : base(obj0)
@@ -55,14 +53,6 @@ namespace FGTools_Internal
 			transform.rotation = Quaternion.Euler(0, 0, 0);
 			transform.parent.transform.rotation = Quaternion.Lerp(transform.parent.transform.rotation, targetArrow, Time.deltaTime * 5);
 			sussy.transform.position = Vector3.Lerp(sussy.transform.position, target, Time.deltaTime * 5);
-			//if(target.y != sussy.transform.position.y)
-			//  {
-			//	canDoClick = false;
-			//  } else
-			//  {
-			//	canDoClick = true;
-			//  }
-			//MelonLogger.Msg(targetArrow.eulerAngles.z);
         }
 	}
 }

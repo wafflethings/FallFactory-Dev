@@ -1,5 +1,5 @@
-﻿using MelonLoader;
-using System;
+﻿using System;
+using MelonLoader;
 using UnityEngine;
 
 namespace FGTools_Internal
@@ -31,7 +31,8 @@ namespace FGTools_Internal
             }
             selectedObject = obj;
 
-            MelonLogger.Msg(selectedObject.name);
+            MelonLogger.Msg("AMOGO!!!!!" + selectedObject.name);
+
             // Run your update code here (will only execute if selectedObject isnt null)
         }
     }

@@ -11,11 +11,21 @@ namespace FG_Level_Loader
 {
     public class LevelObject
     {
+        public Dictionary<string, object> Properties = new Dictionary<string, object>();
         public GameObject self; // the gameobject of it, in scene
-        public Vector3 pos;
-        public Vector3 scale;
-        public Quaternion rotation;
-        public bool Draggable = false;
+
+        public LevelObject()
+        {
+            Properties.Add("Position", new Vector3());
+            Properties.Add("Scale", new Vector3());
+            Properties.Add("Quaternion", new Quaternion());
+        }
+
+        public virtual LevelObject Create(Vector3 pos)
+        {
+            return null;
+        }
+
         public virtual String Name()
         {
             return "";
@@ -28,15 +38,15 @@ namespace FG_Level_Loader
 
         public virtual void Update(GlobalGameStateClient ggsc)
         {
-                try
-                {
-                    self.GetComponent<OnClick>().Update();
-                }
-                catch
-                {
-                    OnClick oc = self.AddComponent<OnClick>();
-                    oc.myLo = this;
-                }
+            try
+            {
+                self.GetComponent<OnClick>().Update();
+            }
+            catch
+            {
+                OnClick oc = self.AddComponent<OnClick>();
+                oc.myLo = this;
+            }
         }
 
         public virtual string SaveData()
@@ -49,9 +59,10 @@ namespace FG_Level_Loader
 
         }
 
-        public virtual LevelObject Create(Vector3 pos)
+        public void Delete(List<LevelObject> list)
         {
-            return null;
+            GameObject.Destroy(self);
+            list.Remove(this);
         }
     }
 }

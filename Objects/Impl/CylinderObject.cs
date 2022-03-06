@@ -1,0 +1,96 @@
+﻿using FGClient;
+using FGTools_Internal;
+using MelonLoader;
+using MPG.Utility;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using UnityEngine;
+
+namespace FG_Level_Loader
+{
+    class CylinderObject : LevelObject 
+    {
+        public Color colour;
+
+        GameObject gameObjectType; // when creating, what gameobject should it make?
+        String name = "Cylinder"; // when instantiating, what should the object be named?
+
+        public CylinderObject()
+        {
+            Properties.Add("Colour", new Color());
+        }
+
+        public override LevelObject Create(Vector3 pos)
+        {
+            CylinderObject lo = new CylinderObject();
+            lo.Properties["Position"] = pos;
+            lo.Properties["Scale"] = new Vector3(2, 1, 2);
+            lo.Properties["Rotation"] = Loader.selectionCube.transform.rotation;
+            try { lo.Properties["Colour"] = new Color(float.Parse(Loader.rCube), float.Parse(Loader.gCube), float.Parse(Loader.bCube)); }
+            catch { lo.Properties["Colour"] = new Color(0.2978f, 0.6573f, 0.9151f); }
+            lo.Update(Loader.globalGameStateClient);
+            Loader.loList.Add(lo);
+            return lo;
+        }
+
+        public override string Name()
+        {
+            return name;
+        }
+        public override void Save(List<LevelObject> objectList)
+        {
+            base.Save(objectList);
+
+            CylinderObject objForList = new CylinderObject();
+            objForList.Properties["Position"] = Properties["Position"];
+            objForList.Properties["Scale"] = Properties["Scale"];
+            objForList.Properties["Rotation"] = Properties["Rotation"];
+            objForList.Properties["Colour"] = Properties["Colour"];
+            objectList.Add(objForList); // creates a new object, applies the properties to it, and adds it to the list
+        }
+
+        public override void Update(GlobalGameStateClient ggsc)
+        {
+            gameObjectType = GameObject.Find("Cylinder");
+            if (self == null)
+            {
+                gameObjectType.transform.position += gameObjectType.transform.forward * 999999; // have to do this because for some weird reason the only way to get a PrimitiveType to a gameobject is with CreatePrimitive
+                // but when i do that it makes the GO so i have move it way off, cant destroy or then it only can update once
+                self = GameObject.Instantiate(gameObjectType);
+            }
+
+            self.GetComponent<Renderer>().material = Singleton<GlobalGameStateClient>.Instance.CommonConfig.materials[0];
+            self.name = name;
+            self.transform.position = (Vector3)Properties["Position"];
+            self.transform.rotation = (Quaternion)Properties["Rotation"];
+            self.transform.localScale = (Vector3)Properties["Scale"]; // set all the object-specific properties here
+            self.GetComponent<Renderer>().material.color = (Color)Properties["Colour"];
+            base.Update(ggsc);
+
+        }
+
+        public override string SaveData()
+        {
+            return
+            name + "|" +
+            ((Vector3)Properties["Position"]).x + "|" + ((Vector3)Properties["Position"]).y + "|" + ((Vector3)Properties["Position"]).z + "|" +
+            ((Quaternion)Properties["Rotation"]).x + "|" + ((Quaternion)Properties["Rotation"]).y + "|" + ((Quaternion)Properties["Rotation"]).z + "|" + ((Quaternion)Properties["Rotation"]).w + "|" +
+            ((Vector3)Properties["Scale"]).x + "|" + ((Vector3)Properties["Scale"]).y + "|" + ((Vector3)Properties["Scale"]).z + "|" +
+            ((Color)Properties["Colour"]).r + "|" + ((Color)Properties["Colour"]).g + "|" + ((Color)Properties["Colour"]).b;
+        }
+
+        public override void ParseData(string data)
+        {
+            string[] argList = data.Split('|');
+            name = argList[0];
+            Properties["Position"] = new Vector3(float.Parse(argList[1]), float.Parse(argList[2]), float.Parse(argList[3]));
+            Properties["Rotation"] = new Quaternion(float.Parse(argList[4]), float.Parse(argList[5]), float.Parse(argList[6]), float.Parse(argList[7]));
+            Properties["Scale"] = new Vector3(float.Parse(argList[8]), float.Parse(argList[9]), float.Parse(argList[10]));
+            Properties["Colour"] = new Color(float.Parse(argList[11]), float.Parse(argList[12]), float.Parse(argList[13]));
+        }
+    }
+}
