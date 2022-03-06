@@ -13,6 +13,7 @@ namespace FG_Level_Loader
     {
         public Dictionary<string, object> Properties = new Dictionary<string, object>();
         public GameObject self; // the gameobject of it, in scene
+        public MeshFilter MeshFilter;
 
         public LevelObject()
         {

@@ -72,43 +72,31 @@ namespace FG_Level_Loader
             }
             return new GameObject();
         }
-        public static Vector3 DivideVector3(Vector3 one, Vector3 two)
-        {
-            return new Vector3(one.x / two.x, one.y / two.y, one.z / two.z);
-        }
 
-        public static Vector3 MultVector3(Vector3 one, Vector3 two)
+        public static void ConvertToSize(GameObject daGo, MeshFilter From, MeshFilter To)
         {
-            return new Vector3(one.x * two.x, one.y * two.y, one.z * two.z);
-        }
-        public static void ConvertToSize(GameObject goToConvertFrom, GameObject goToConvertTo)
-        {
-            try
+            Bounds from = From.mesh.bounds;
+            Bounds to = To.mesh.bounds;
+
+            if(from.size == to.size)
             {
-                MelonLogger.Msg("===CONVERSION===");
-                Bounds from = goToConvertFrom.GetComponent<MeshFilter>().mesh.bounds;
-                Bounds to = goToConvertTo.GetComponent<MeshFilter>().mesh.bounds;
-                MelonLogger.Msg("debug msg 1");
-                float xMult = from.size.x / to.size.x;
-                float yMult = from.size.y / to.size.y;
-                float zMult = from.size.z / to.size.z;
-                MelonLogger.Msg("debug msg 2");
-
-                float localScaleX = goToConvertTo.gameObject.transform.localScale.x * xMult;
-                float localScaleY = goToConvertTo.gameObject.transform.localScale.y * yMult;
-                float localScaleZ = goToConvertTo.gameObject.transform.localScale.z * zMult;
-                MelonLogger.Msg("debug msg 3");
-
-                MelonLogger.Msg(from.size.x + "|" + to.size.x + "|" + xMult);
-                MelonLogger.Msg(from.size.y + "|" + to.size.y + "|" + yMult);
-                MelonLogger.Msg(from.size.z + "|" + to.size.z + "|" + zMult);
-                goToConvertTo.transform.localScale = new Vector3(localScaleX, localScaleY, localScaleZ);
-                MelonLogger.Msg("debug msg 4");
+                To.transform.localScale = daGo.transform.localScale;
+                return;
             }
-            catch (Exception e)
-            {
-                MelonLogger.Msg(e.ToString());
-            }
+
+            float xMult = from.size.x / to.size.x / From.gameObject.transform.localScale.x;
+            float yMult = from.size.y / to.size.y / From.gameObject.transform.localScale.y;
+            float zMult = from.size.z / to.size.z / From.gameObject.transform.localScale.z;
+
+            float localScaleX = To.gameObject.transform.localScale.x * xMult;
+            float localScaleY = To.gameObject.transform.localScale.y * yMult;
+            float localScaleZ = To.gameObject.transform.localScale.z * zMult;
+
+            To.transform.localScale = new Vector3(
+                (localScaleX / To.gameObject.transform.localScale.x) * daGo.transform.localScale.x, 
+                (localScaleY / To.gameObject.transform.localScale.y) * daGo.transform.localScale.y, 
+                (localScaleZ / To.gameObject.transform.localScale.z) * daGo.transform.localScale.z
+            );
         }
     }
 }

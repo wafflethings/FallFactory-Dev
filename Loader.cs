@@ -540,7 +540,7 @@ namespace FGTools_Internal
                 }
                 if (Input.GetKeyDown(KeyCode.P))
                 {
-                    Utils.ConvertToSize(pagman.self, selectionCube);
+                    Utils.ConvertToSize(pagman.self, pagman.MeshFilter, selectionCube.GetComponent<MeshFilter>());
                 }
 
                 if (Input.GetKeyDown(KeyCode.R))

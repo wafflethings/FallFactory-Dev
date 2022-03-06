@@ -15,7 +15,7 @@ namespace FG_Level_Loader
 
         public static string Ln1 = "FG Level Editor";
         public static string Ln2 = "Currently loading!";
-        public static string BigImg = "largelogotext";
+        public static string BigImg = "keyartlogo";
         public static string SmallImg = "";
         public static long Yes = 0;
 

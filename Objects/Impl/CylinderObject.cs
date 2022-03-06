@@ -70,6 +70,7 @@ namespace FG_Level_Loader
             self.transform.localScale = (Vector3)Properties["Scale"]; // set all the object-specific properties here
             self.GetComponent<Renderer>().material.color = (Color)Properties["Colour"];
             base.Update(ggsc);
+            MeshFilter = self.GetComponent<MeshFilter>();
 
         }
 

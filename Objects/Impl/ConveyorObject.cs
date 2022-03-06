@@ -72,6 +72,8 @@ namespace FG_Level_Loader
             self.ChildByName("Conveyor_Code_Physics").GetComponent<COMMON_ConveyorBelt>()._speed = (float)Properties["Speed"];
 
             base.Update(ggsc);
+
+            MeshFilter = self.ChildByName("Conveyor_Renderers").ChildByName("PRP_Conveyor").GetComponent<MeshFilter>();
         }
 
         public override string SaveData()

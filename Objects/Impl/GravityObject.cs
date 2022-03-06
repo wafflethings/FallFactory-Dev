@@ -70,6 +70,8 @@ namespace FG_Level_Loader
             MelonLogger.Msg(self.transform.position.x + "|" + self.transform.position.y + "|" + self.transform.position.z);
 
             base.Update(ggsc);
+
+            MeshFilter = self.ChildByName("Prefab_VFX_Gravity_Zone").GetComponent<MeshFilter>();
         }
 
         public override string SaveData()
