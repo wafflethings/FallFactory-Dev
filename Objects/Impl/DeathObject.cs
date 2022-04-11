@@ -67,7 +67,7 @@ namespace FG_Level_Loader
             self.GetComponent<Renderer>().material.color = (Color)Properties["Colour"];
 
             self.AddComponent<KillPlayer>();
-
+            MeshFilter = self.GetComponent<MeshFilter>();
             base.Update(ggsc);
         }
 
@@ -77,7 +77,7 @@ namespace FG_Level_Loader
             name + "|" +
             ((Vector3)Properties["Position"]).x + "|" + ((Vector3)Properties["Position"]).y + "|" + ((Vector3)Properties["Position"]).z + "|" +
             ((Quaternion)Properties["Rotation"]).x + "|" + ((Quaternion)Properties["Rotation"]).y + "|" + ((Quaternion)Properties["Rotation"]).z + "|" + ((Quaternion)Properties["Rotation"]).w + "|" +
-            ((Quaternion)Properties["Scale"]).x + "|" + ((Quaternion)Properties["Scale"]).y + "|" + ((Quaternion)Properties["Scale"]).z + "|" +
+            ((Vector3)Properties["Scale"]).x + "|" + ((Vector3)Properties["Scale"]).y + "|" + ((Vector3)Properties["Scale"]).z + "|" +
             ((Color)Properties["Colour"]).r + "|" + ((Color)Properties["Colour"]).g + "|" + ((Color)Properties["Colour"]).b;
         }
 

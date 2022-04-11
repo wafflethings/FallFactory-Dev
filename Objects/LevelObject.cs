@@ -48,6 +48,12 @@ namespace FG_Level_Loader
                 OnClick oc = self.AddComponent<OnClick>();
                 oc.myLo = this;
             }
+
+     //       GameObject amongUs = GameObject.CreatePrimitive(PrimitiveType.Cube);
+   ///         amongUs.transform.parent = MeshFilter.gameObject.transform;
+   // //        amongUs.name = "ColBox";
+    //        amongUs.transform.localPosition = Vector3.zero;
+      //      Utils.ConvertToSize(self, MeshFilter, amongUs.GetComponent<MeshFilter>());
         }
 
         public virtual string SaveData()

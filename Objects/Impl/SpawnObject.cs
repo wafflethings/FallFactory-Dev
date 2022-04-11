@@ -56,8 +56,8 @@ namespace FG_Level_Loader
 
             GameObject.Destroy(self.GetComponent<BoxCollider>());
 
-            base.Update(ggsc);
             MeshFilter = self.GetComponent<MeshFilter>();
+            base.Update(ggsc);
         }
 
         public override string SaveData()

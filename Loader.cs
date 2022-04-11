@@ -2,13 +2,16 @@
 using Events;
 using FG.Common;
 using FG.Common.CMS;
+using FG.Common.Definition;
 using FG_Level_Loader;
 using FGClient;
 using FGClient.CatapultServices;
 using FGClient.UI;
+using FMOD.Studio;
 using FMODUnity;
 using Harmony;
 using Il2CppSystem.Collections;
+using Levels.Obstacles;
 using MelonLoader;
 using MPG.Utility;
 using System;
@@ -32,7 +35,9 @@ namespace FGTools_Internal
 
     public class Loader : MelonMod
     {
+        public static Loader mainclass;
 
+        bool OldUI = false;
         public int rst = 0;
 
         //name of level you wanna play
@@ -140,15 +145,34 @@ namespace FGTools_Internal
         //has the level Load();ed
         static bool loaded = false;
 
+        public string[][] PreloadRegistry = //which objects should be preloaded
+        {
+           new string[] { "FallGuy_DrumTop", "PB_Drum_Large_Season5 (10)", "FoundLily" },
+           new string[] { "FallGuy_Gauntlet_03", "PB_SpinnerBarSingle", "FoundBar" },
+           new string[] { "FallGuy_Lava_02", "LavaVisuals", "FoundSlime" },
+           new string[] { "FallGuy_Obstacles_Season_4", "PB_GravityZone", "FoundGravity" },
+           new string[] { "FallGuy_Gauntlet_03", "Prefab_Conveyor (15)", "FoundConv" },
+           new string[] { "FallGuy_Obstacles_Season_3", "PB_Fan_Standing", "FoundBlizz" }
+
+        };
+
         void SelectLO(LevelObject lo)          
-        { 
-            lastpick = lo;
-            var lol = lo.Create(new Vector3(0, 0, 0));
-            if (pagman != lol) { pagman = lol; lol.Update(globalGameStateClient); } else { GameObject.Destroy(lol.self); } 
+        {
+            try
+            {
+                lastpick = lo;
+                var lol = lo.Create(new Vector3(0, 0, 0));
+                if (pagman != lol) { pagman = lol; lol.Update(globalGameStateClient); } else { GameObject.Destroy(lol.self); }
+            } catch (Exception e)
+            {
+                MelonLogger.Msg(e.ToString());
+            }
         }
         public override void OnApplicationStart()
         {
             Verify();
+
+            mainclass = this;
 
             ClassInjector.RegisterTypeInIl2Cpp<KillPlayer>();
             ClassInjector.RegisterTypeInIl2Cpp<CheckPt>();
@@ -184,7 +208,8 @@ namespace FGTools_Internal
                 new ObjectPick { Name = "Lily", icon = "lilyico", OnClick = () => SelectLO(new LilyObject()) },
                 new ObjectPick { Name = "Bar", icon = "barico", OnClick = () => SelectLO(new BarObject()) },
                 new ObjectPick { Name = "Conveyor", icon = "convico", OnClick = () => SelectLO(new ConveyorObject()) },
-                new ObjectPick { Name = "Gravity Zone", icon = "gravico", OnClick = () => SelectLO(new GravityObject()) }
+                new ObjectPick { Name = "Gravity Zone", icon = "gravico", OnClick = () => SelectLO(new GravityObject()) },
+                new ObjectPick { Name = "Fan", icon = "i have aids", OnClick = () => SelectLO(new FanObject()) }
             },
             //trig
             new ObjectPick[]
@@ -279,11 +304,13 @@ namespace FGTools_Internal
         }
         void OnMMClick()
         {
-            GameObject balls = new GameObject();
-            balls.AddComponent<RPCHandler>();
-            Object.DontDestroyOnLoad(balls);
-            balls.name = "YepRPC";
+            //Creates and DDOLs the object that manages Discord RPC.
+            GameObject rpcGameObj = new GameObject();
+            rpcGameObj.AddComponent<RPCHandler>();
+            Object.DontDestroyOnLoad(rpcGameObj);
+            rpcGameObj.name = "YepRPC";
 
+            //Moves all preloaded objects to a parent, non destroy-on-load object, so they can be deactivated when not in use.
             preloadParent = new GameObject();
             Object.DontDestroyOnLoad(preloadParent);
             preloadParent.name = "Preload Parent";
@@ -292,6 +319,9 @@ namespace FGTools_Internal
             {
                 go.transform.parent = preloadParent.transform;
             }
+
+            //Loads the LoadingScreen from AssetBundle, sets the 'loading' variable to an instance of it.
+            //This is done for access later.
             AssetBundle assetBundle = Resources.FindObjectsOfTypeAll<AssetBundle>()[0];
             GameObject prefab1 = assetBundle.LoadAsset("LoadingScreen").Cast<GameObject>();
             loading = GameObject.Instantiate(prefab1);
@@ -299,55 +329,62 @@ namespace FGTools_Internal
             Object.DontDestroyOnLoad(loading);
             loading.SetActive(false);
 
+            //Loads the Pause Menu from AssetBundle, sets the 'cool' variable to an instance of it.
+            //This is done for access later.
             GameObject zamne = assetBundle.LoadAsset("Pause Menu").Cast<GameObject>();
             cool = GameObject.Instantiate(zamne);
             cool.name = "PauseMenu";
             Object.DontDestroyOnLoad(cool);
             cool.SetActive(false);
 
-            MelonLogger.Msg("mmclick");
-
-            GameObject.Destroy(GameObject.Find("UICanvas_v2"));
-
-            ShowAwesome();
-
-            Action act = () => MelonCoroutines.Start(EnableEditor(true));
-            UnityAction ua = (UnityAction)act;
+            //Assigns actions to Pause Menu buttons.
+            Action act;
+            UnityAction ua;
 
             act = () => { cool.SetActive(false); Time.timeScale = 1; };
             ua = (UnityAction)act;
             cool.ChildByName("Resume").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
 
-            act = () => { MelonCoroutines.Start(Aweasome()); Time.timeScale = 1; };
+            act = () => { MelonCoroutines.Start(FFMainMenu_NotOnInit()); Time.timeScale = 1; };
             ua = (UnityAction)act;
             cool.ChildByName("Exit").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+
+            //Destroys the Fall Guys UI, so it doesn't cover FF's.
+            GameObject.Destroy(GameObject.Find("UICanvas_v2"));
+
+            //Finally, shows the FF main screen.
+            ShowFFMainMenu();
        }
 
-        System.Collections.IEnumerator Aweasome()
+        System.Collections.IEnumerator FFMainMenu_NotOnInit()
         {
+            //Exits from in game -> FF menu.
+
+            //This is just a nice empty scene, nothing but I think 1 sprite and a camera.
             SceneManager.LoadScene("StartUp");
             while (SceneManager.GetActiveScene().name != "StartUp")
             {
                 yield return new WaitForSeconds(0.1f);
             }
+
             isInGame = false;
+
+            //Disable pausemenu, enabled preloads, shows FF menu.
             cool.SetActive(false);
             preloadParent.SetActive(true);
-            ShowAwesome();
+            ShowFFMainMenu();
         }
 
-        void ShowAwesome()
+        void ShowFFMainMenu()
         {
+            //Load AssetBundle, load FF MM, create it.
             AssetBundle assetBundle = Resources.FindObjectsOfTypeAll<AssetBundle>()[0];
-
-            Action act = () => MelonCoroutines.Start(EnableEditor(true));
-            UnityAction ua = (UnityAction)act;
-
             GameObject prefab = assetBundle.LoadAsset("Mode Pick Canvas").Cast<GameObject>();
-
             okayge = GameObject.Instantiate(prefab);
 
-            MelonLogger.Msg("I LOVE LEAN");
+            #region Big section - assigning actions to all MM buttons.
+            Action act = () => MelonCoroutines.Start(EnableEditor(true));
+            UnityAction ua = (UnityAction)act;
 
             okayge.ChildByName("Make").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
 
@@ -374,54 +411,70 @@ namespace FGTools_Internal
             act = () => LevelList(curPage + 1);
             ua = (UnityAction)act;
             okayge.ChildByName("Level Picker").ChildByName("Right").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+            #endregion
 
+            //And we're done, just disable the sub menus.
             okayge.ChildByName("Level Picker").SetActive(false);
             okayge.ChildByName("FFSetts").SetActive(false);
         }
 
         public System.Collections.IEnumerator PlayLevel(string filen)
         {
+            //Clear all objects - last level's objects may still be loaded in the list.
             loList.Clear();
-            inEditor = false;
-            
+
             RPCHandler.Yes = long.Parse(DateTimeOffset.Now.ToUnixTimeSeconds().ToString());
             RPCHandler.Ln1 = "Playing level";
+
             EnableLoading();
+
+            //Set metadata - what level we're in, if we're in editor or in game, and tell FF whether it should clear scenes of objects on load.
             levelSelected = filen;
-            MelonLogger.Msg(Path.Combine(levelsPath, levelSelected));
+            inEditor = false;
             isInGame = true;
             wipeScenes = true;
+
             SceneManager.LoadScene("FallGuy_DodgeFall");
             yield return new WaitForSeconds(1f);
             while (SceneManager.GetActiveScene().name != "FallGuy_DodgeFall")
             {
                  yield return new WaitForSeconds(0.1f);
             }
+
+            //Disable stupid intro cams, so the main camera is the FallGuy player cam.
             GameObject introCams = GameObject.Find("IntroCams");
             introCams.active = false;
-            yield return new WaitForSeconds(1f); 
+            yield return new WaitForSeconds(1f);
+
+            //Dear god, this code is really bad.
+            //FF needs to load its 'gameplay UI'.
+            //This is the actual ingame UI and the editor one, so it does that.
+            //And since we're loading from the bundle (and whenever you use the gameplay UI you'll need them), FF also loads the obstacles in the bundle.
+            //Then it finally adds button actions to our gameplay UI.
             LoadFromAssetbundle();
+
             Load();
+
             while (!loaded)
             {
+                //Wait till level fully loads...
                 yield return new WaitForSeconds(0.1f);
             }
             try
             {
+                //Then wipe the scene.
                 Object.Destroy(GameObject.Find("----------------GAMEPLAY"));
                 Object.Destroy(GameObject.Find("----------------ENVIRONMENT"));
             } catch { }
-            try
-            {
-                fagus(true);
-            } catch { }
+
+            fagus(true);
             loading.SetActive(false);
         }
 
         public void LevelList(int page)
         {
-            DirectoryInfo d = new DirectoryInfo(levelsPath); //Assuming Test is your Folder
-            FileInfo[] Files = d.GetFiles("*.ffl"); //Getting Text files
+            DirectoryInfo d = new DirectoryInfo(levelsPath);
+            FileInfo[] Files = d.GetFiles("*.ffl");
 
             if(page <= 0) { return; }
 
@@ -469,6 +522,11 @@ namespace FGTools_Internal
 
         public override void OnUpdate()
         {
+            if (Input.GetKeyDown(KeyCode.F6))
+            {
+                OldUI = !OldUI;
+            }
+
             if (levelSelected != null)
             {
                 RPCHandler.Ln2 = levelSelected;
@@ -522,6 +580,7 @@ namespace FGTools_Internal
                 try
                 {
                     selectionCube.active = true;
+                    selectionCube.GetComponent<Renderer>().enabled = false;
                     selectionCube.transform.position = Camera.current.transform.position + Camera.current.transform.forward * 20f;
                 } catch { }
 
@@ -540,7 +599,7 @@ namespace FGTools_Internal
                 }
                 if (Input.GetKeyDown(KeyCode.P))
                 {
-                    Utils.ConvertToSize(pagman.self, pagman.MeshFilter, selectionCube.GetComponent<MeshFilter>());
+                    
                 }
 
                 if (Input.GetKeyDown(KeyCode.R))
@@ -565,14 +624,21 @@ namespace FGTools_Internal
                     pagman.Delete(loList);
                 }
 
-                if (Input.GetKeyDown(KeyCode.A))
+                float camMulti = 3;
+                if(Input.GetKey(KeyCode.LeftShift))
                 {
-                    MoveCam(-Camera.current.transform.right * movementSpeed);
+                    camMulti = 15;
                 }
 
-                if (Input.GetKeyDown(KeyCode.D))
+
+                if (Input.GetKey(KeyCode.A))
                 {
-                    MoveCam(Camera.current.transform.right * movementSpeed);
+                    MoveCam(-Camera.current.transform.right * movementSpeed * Time.deltaTime *camMulti);
+                }
+
+                if (Input.GetKey(KeyCode.D))
+                {
+                    MoveCam(Camera.current.transform.right * movementSpeed * Time.deltaTime * camMulti);
                 }
 
                 if (Input.GetKeyDown(KeyCode.Q))
@@ -585,14 +651,14 @@ namespace FGTools_Internal
                     MoveCam(-Camera.current.transform.forward * movementSpeed);
                 }
 
-                if (Input.GetKeyDown(KeyCode.W))
+                if (Input.GetKey(KeyCode.W))
                 {
-                    MoveCam(Camera.current.transform.up * movementSpeed);
+                    MoveCam(Camera.current.transform.up * movementSpeed * Time.deltaTime * camMulti);
                 }
 
-                if (Input.GetKeyDown(KeyCode.S))
+                if (Input.GetKey(KeyCode.S))
                 {
-                    MoveCam(-Camera.current.transform.up * movementSpeed);
+                    MoveCam(-Camera.current.transform.up * movementSpeed * Time.deltaTime * camMulti);
                 }
             } else
             {
@@ -640,10 +706,12 @@ namespace FGTools_Internal
                 {
                     var v3 = Input.mousePosition;
                     Vector3 YEP = Camera.current.transform.position + Camera.current.transform.forward * 20;
-                    v3 = new Vector3(Screen.width - v3.x, Screen.height - v3.y, (Camera.current.transform.forward * 20).y);
-                    pagman.Properties["Position"] = new Vector3((int)(Camera.main.ScreenToWorldPoint(v3).x), YEP.y, (int)(Camera.main.ScreenToWorldPoint(v3).z));
+                    v3 = new Vector3(Screen.width - v3.x, Screen.height - v3.y, (Camera.current.transform.forward * 20).y);;
+              //      MelonLogger.Msg("abog1");
+                    pagman.Properties["Position"] = new Vector3((int)(Camera.main.ScreenToWorldPoint(v3).x) * (selectionCube.transform.localScale.x / 2), YEP.y, (int)(Camera.main.ScreenToWorldPoint(v3).z) * (selectionCube.transform.localScale.z / 2));
+               //     MelonLogger.Msg("abog2");
                     pagman.self.transform.position = (Vector3)pagman.Properties["Position"];
-
+               //     MelonLogger.Msg("abog3");
                     if (pagman != null && Input.GetMouseButtonDown(0))
                     {
                         pagman.Update(globalGameStateClient);
@@ -653,7 +721,7 @@ namespace FGTools_Internal
                 }
 
             }
-            catch { }
+            catch { /*(Exception ex) { MelonLogger.Msg("joe lol" + ex.ToString()); */}
 
         }
 
@@ -664,11 +732,11 @@ namespace FGTools_Internal
             {
                 foreach (LevelObject lo in loList)
                 {
-              //      if (lo.self.GetComponent<OnClick>().selected)
-              //      {
-              //          lo.pos += v3;
-              //          lo.Update(globalGameStateClient);
-               //     }
+                    if (lo.self.GetComponent<OnClick>().selected)
+                    {
+                        lo.Properties["Position"] = (Vector3)lo.Properties["Position"] + v3;
+                        lo.Update(globalGameStateClient);
+                    }
 
                 }
             }
@@ -686,8 +754,6 @@ namespace FGTools_Internal
         }
         public void Save()
         {
-          //  ValidateLOs();
-
             FileInfo fi = new FileInfo(Path.Combine(levelsPath, "temp-editorlevel.ffl"));
             using (StreamWriter sw = fi.CreateText())
             {
@@ -709,6 +775,9 @@ namespace FGTools_Internal
 
         public static void Load()
         {
+            string err = "--- Fall Factory Error Report ---";
+            string lastLine = "NO LAST LINE DONE - SEND FULL FILE";
+            try {
             loaded = false;
             if(inEditor)
             {
@@ -742,9 +811,31 @@ namespace FGTools_Internal
                     for (string readLine = lineReader.ReadLine(); readLine != null; readLine = lineReader.ReadLine())
                     {
                         string[] argList = readLine.Split('|');
+                        lastLine = readLine;
+
+
+                        /*LevelObject lo = Registry[argList[0]][1];
+                        lo.ParseData(readLine);
+                        lo.Update(globalGameStateClient);
+                        loList.Add(lo);*/
+
                         if (argList[0] == "Cube")
                         {
                             CubeObject co = new CubeObject();
+                            co.ParseData(readLine);
+                            co.Update(globalGameStateClient);
+                            loList.Add(co);
+                        }
+                        if (argList[0] == "Gravity")
+                        {
+                            GravityObject co = new GravityObject();
+                            co.ParseData(readLine);
+                            co.Update(globalGameStateClient);
+                            loList.Add(co);
+                        }
+                        if (argList[0] == "Fan")
+                        {
+                            FanObject co = new FanObject();
                             co.ParseData(readLine);
                             co.Update(globalGameStateClient);
                             loList.Add(co);
@@ -816,6 +907,22 @@ namespace FGTools_Internal
                 }
             }
             loaded = true;
+            }
+            catch (Exception ex)
+            {
+                //Load need to be in trycatch in all cases, as it is prone to error (due to the program or bad level files) and bad levels shouldn't cause crashing.
+                System.Windows.Forms.MessageBox.Show("Fall Factory has encountered an error with the level you just tried to load" +
+                    "\nI have no idea why this is happening, but maybe send the dev a crash report?" +
+                    "\nJoin the Fall Factory Discord, discord.gg/Q5hqfFckas, and send a report in #<>〕internal-error." +
+                    "\nThe details I need have been copied to your clipboard.", "Fall Factory Error!", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
+
+                err += "\nThe exception is: \n" + ex.ToString();
+                err += "\nThe last line is: \n" + lastLine;
+
+                System.Windows.Forms.Clipboard.SetText(err);
+
+                MelonCoroutines.Start(mainclass.FFMainMenu_NotOnInit());
+            }
         }
 
         public System.Collections.IEnumerator EnableEditor(bool doSceneLoad)
@@ -847,14 +954,6 @@ namespace FGTools_Internal
                 Object.Destroy(GameObject.Find("----------------ENVIRONMENT"));
             } catch { }
             loading.SetActive(false);
-
-            AssetBundle assetBundle = Resources.FindObjectsOfTypeAll<AssetBundle>()[0];
-            AudioClip prefab = assetBundle.LoadAsset("just add water").Cast<AudioClip>();
-
-            AudioSource source = GameObject.Find("YepRPC").AddComponent<AudioSource>();
-            source.clip = prefab;
-            source.loop = true;
-            source.Play();
         }
 
         public static GameObject GetObject(CommonConfig config, string prefabName)
@@ -879,6 +978,7 @@ namespace FGTools_Internal
             return prefab;
         }
 
+    #region Preload stuff, don't mess with it (code is bad and old)
         List<GameObject> FindSceneObjects(String sceneName)
         {
             List<GameObject> objs = new List<GameObject>();
@@ -891,6 +991,23 @@ namespace FGTools_Internal
             }
 
             return objs;
+        }
+
+        private System.Collections.IEnumerator DoPreload()
+        {
+            float PerScene_Interval = 0.01f;
+            yield return new WaitForSeconds(PerScene_Interval);
+            Preload("FallGuy_DrumTop", "PB_Drum_Large_Season5 (10)", "FoundLily");
+            yield return new WaitForSeconds(PerScene_Interval);
+            Preload("FallGuy_Gauntlet_03", "PB_SpinnerBarSingle", "FoundBar");
+            yield return new WaitForSeconds(PerScene_Interval);
+            Preload("FallGuy_Lava_02", "LavaVisuals", "FoundSlime");
+            yield return new WaitForSeconds(PerScene_Interval);
+            Preload("FallGuy_Obstacles_Season_4", "PB_GravityZone", "FoundGravity");
+            yield return new WaitForSeconds(PerScene_Interval);
+            Preload("FallGuy_Gauntlet_03", "Prefab_Conveyor (15)", "FoundConv");
+            yield return new WaitForSeconds(PerScene_Interval);
+            Preload("FallGuy_Obstacles_Season_3", "PB_Fan_Standing", "FoundBlizz");
         }
 
         public void Preload(String scene, String goName, String saveName)
@@ -940,9 +1057,79 @@ namespace FGTools_Internal
             MelonCoroutines.Start(EnableEditor(false));
         }
 
+        #endregion
+
+    #region Spawning Fall Guy
         void SpawnYEP()
         {
             fagus(true);
+        }
+
+        public static void SpawnFallGuy()
+        {
+
+            try
+            {
+                try
+                {
+                    preloadParent.SetActive(false);
+                }
+                catch { }
+
+                if (!hasGuy || !demo)
+                {
+                    hasGuy = true;
+
+                    inEditor = false;
+
+                    isInGame = true;
+                    var fallGuysCharacterPrefab = GetFallGuy(globalGameStateClient.CommonConfig);
+                    var fallGuysCharacterObj = UnityEngine.Object.Instantiate(fallGuysCharacterPrefab); ;
+                    fallGuysCharacter = fallGuysCharacterObj.GetComponent<FallGuysCharacterController>();
+                    Singleton<CustomisationManager>.Instance.ApplyCustomisationsToFallGuy(fallGuysCharacter.CachedGameObject, Singleton<GlobalGameStateClient>.Instance.PlayerProfile.CustomisationSelections, -1);
+                    playerInput = fallGuysCharacterObj.AddComponent<FallGuysCharacterControllerInput>();
+                    playerInput.enabled = true;
+
+                    FallguyCustomisationHandler customise = fallGuysCharacterObj.GetComponent<FallguyCustomisationHandler>();
+
+                    Color col = new Color(0.98f, 0.22f, 0.45f, 1);
+                    customise.UpdateBodyColours(col, col);
+                    customise.UpdateSmoothness(0, 0);
+                    customise.UpdateMetallic(0, 0);
+                    //    FaceplateOption fo = new FaceplateOption();
+                    //   fo.eyesColour = Color.red;
+                    //  fo.faceColour = Color.blue;
+                    // customise.UpdateFaceplateColours(fo);
+
+                    fallGuysCharacter.name = "FallGuy";
+                    fallGuysCharacter.transform.position = GameObject.Find("Spawn").transform.position;
+                    fallGuysCharacter.transform.rotation = GameObject.Find("Spawn").transform.rotation;
+                    fallGuysCharacter.IsControlledLocally = true;
+                    fallGuysCharacter.IsLocalPlayer = true;
+                    fallGuysCharacter.Lod = FG.Common.LODs.LodLevel.High;
+                    //           fallGuysCharacter.MantleMotorFunction = new FG.Common.Character.TutorialMotorFunctionMantle();
+
+                    playerInput.Start();
+                    playerInput.SetPlayerIndex(0);
+                    playerInput.AcceptInput = true;
+
+                    cameraDirector = Object.FindObjectOfType<CameraDirector>();
+                    cameraDirector.AddCloseCameraTarget(fallGuysCharacter.CachedGameObject, true);
+                    cameraDirector.SetDesiredCloseTarget(fallGuysCharacter.CachedGameObject);
+                    cameraDirector.UseCloseShot();
+
+                    Singleton<RewiredManager>.Instance.SetActiveMap(0);
+
+                    //clientGameManager = new ClientGameManager(GamePermission.Player, globalGameStateClient.ClientPlayerManager, globalGameStateClient.CommonConfig.VFXPrefabs, globalGameStateClient.NetObjectManager, true);
+                    //globalGameStateClient.GameStateView.SetClientGameManager(clientGameManager);
+
+                    //    PlayFMOD("BNK_Music_Menu_Default", "MUS_MainMenu_LP");
+                }
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Msg(ex.ToString());
+            }
         }
 
         public static void fagus(bool Yeah)
@@ -959,15 +1146,17 @@ namespace FGTools_Internal
                 }
             } catch { }
 
-            if (Yeah)
+            foreach (COMMON_Rotator r in Object.FindObjectsOfType<COMMON_Rotator>())
             {
-                SpawnFallGuy();
+                r._waitForRoundStart = false;
+                r._syncToServer = false;
             }
-            for (int i = 0; i < UnityEngine.Object.FindObjectsOfType<COMMON_Rotator>().Count; i++)
+
+            foreach (COMMON_GravityModifierVolume g in Object.FindObjectsOfType<COMMON_GravityModifierVolume>())
             {
-                UnityEngine.Object.FindObjectsOfType<COMMON_Rotator>()[i]._waitForRoundStart = false;
-                UnityEngine.Object.FindObjectsOfType<COMMON_Rotator>()[i]._syncToServer = false;
+                g.gameObject.GetComponent<BoxCollider>().enabled = true;
             }
+
             amogo.ChildByName("Top Bar").active = false;
             amogo.ChildByName("Bottom Bar").active = false;
             if (speedrunMode)
@@ -975,22 +1164,23 @@ namespace FGTools_Internal
                 speedrunPause = true;
                 Time.timeScale = 0;
             }
+
+            if (Yeah)
+            {
+                SpawnFallGuy();
+            }
         }
 
+        #endregion
+
+    #region Old 0.2.3 demo UI - remove soon!
         public override void OnGUI()
         {
-            if (Input.GetKey(KeyCode.F6))
+
+            if (OldUI)
             {
                 if (!demo)
                 {
-                    if (GUI.Button(new Rect(20, 60, 90, 20), "Editor"))
-                    {
-                        
-                    }
-                    if (GUI.Button(new Rect(20, 80, 90, 20), "Cube"))
-                    {
-                        pagman = new CubeObject();
-                    }
                     if (GUI.Button(new Rect(20, 100, 90, 20), "FallGuy"))
                     {
                         fagus(true);
@@ -998,10 +1188,6 @@ namespace FGTools_Internal
                     if (GUI.Button(new Rect(20, 120, 90, 20), "Spawnpoint"))
                     {
                         pagman = new SpawnObject();
-                    }
-                    if (GUI.Button(new Rect(20, 140, 90, 20), "Conveyor"))
-                    {
-                        pagman = new ConveyorObject();
                     }
                     if (GUI.Button(new Rect(20, 160, 90, 20), "Save"))
                     {
@@ -1014,37 +1200,9 @@ namespace FGTools_Internal
                     rCube = GUI.TextField(new Rect(20, 200, 90, 20), rCube);
                     gCube = GUI.TextField(new Rect(20, 220, 90, 20), gCube);
                     bCube = GUI.TextField(new Rect(20, 240, 90, 20), bCube);
-                    if (GUI.Button(new Rect(20, 260, 90, 20), "Bar"))
-                    {
-                        pagman = new BarObject();
-                    }
-                    if (GUI.Button(new Rect(20, 280, 90, 20), "Lily"))
-                    {
-                        pagman = new LilyObject();
-                    }
-                    if (GUI.Button(new Rect(20, 300, 90, 20), "Death"))
-                    {
-                        pagman = new DeathObject();
-                    }
-                    if (GUI.Button(new Rect(20, 320, 90, 20), "Slime"))
-                    {
-                        pagman = new SlimeObject();
-                    }
-                    if (GUI.Button(new Rect(20, 340, 200, 20), "Assetbundle Debug Shit"))
-                    {
-                        LoadFromAssetbundle();
-                    }
-                    if (GUI.Button(new Rect(20, 400, 90, 20), "Checkpoint"))
-                    {
-                        pagman = new CheckptObject();
-                    }
                     if (GUI.Button(new Rect(20, 450, 90, 20), "Create selected"))
                     {
                         pagman.Create(Camera.current.transform.position + Camera.current.transform.forward * 20);
-                    }
-                    if (GUI.Button(new Rect(20, 420, 90, 20), "Slope"))
-                    {
-                        pagman = new SlopeObject();
                     }
                     lol = GUI.TextField(new Rect(70, 360, 90, 20), lol);
                     if (GUI.Button(new Rect(20, 360, 50, 20), "Circle"))
@@ -1083,19 +1241,7 @@ namespace FGTools_Internal
             }
         }
 
-        private System.Collections.IEnumerator DoPreload()
-        {
-            yield return new WaitForSeconds(0.1f);
-            Preload("FallGuy_DrumTop", "PB_Drum_Large_Season5 (10)", "FoundLily");
-            yield return new WaitForSeconds(0.1f);
-            Preload("FallGuy_Gauntlet_03", "PB_SpinnerBarSingle", "FoundBar");
-            yield return new WaitForSeconds(0.1f);
-            Preload("FallGuy_Lava_02", "LavaVisuals", "FoundSlime");
-            yield return new WaitForSeconds(0.1f);
-            Preload("FallGuy_Obstacles_Season_4", "PB_GravityZone", "FoundGravity");
-            yield return new WaitForSeconds(0.1f);
-            Preload("FallGuy_Gauntlet_03", "Prefab_Conveyor (15)", "FoundConv");
-        }
+        #endregion
 
         public void OptClick()
         {
@@ -1201,7 +1347,7 @@ namespace FGTools_Internal
             GameObject opt = amogo.ChildByName("Options Menu");
             ua = (UnityAction)(Action)OptClick;
             amogo.ChildByName("Top Bar").ChildByName("Settings").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-            ua = (UnityAction)(() => MelonCoroutines.Start(Aweasome()));
+            ua = (UnityAction)(() => MelonCoroutines.Start(FFMainMenu_NotOnInit()));
             opt.ChildByName("Quit").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
             ua = (UnityAction)(Action)SaveOn;
             opt.ChildByName("Save Level").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
@@ -1344,68 +1490,18 @@ namespace FGTools_Internal
             template.active = false;
         }
 
-        public static void SpawnFallGuy()
+        static void PlayFMOD(string bankname, string trackname)
         {
-            try
-            {
-                try
-                {
-                    preloadParent.SetActive(false);
-                }
-                catch { }
+            SceneSoundBanksSO sbs = new SceneSoundBanksSO();
+            sbs.SoundBanksToLoad = new string[1] { bankname };
 
-                if (!hasGuy || !demo)
-                {
-                    hasGuy = true;
+            SoundBankLoader sbl = new FMODUnity.SoundBankLoader();
+            sbl._soundbanksToLoad = sbs;
+            sbl.LoadBanks();
 
-                    inEditor = false;
-
-                    isInGame = true;
-                    var fallGuysCharacterPrefab = GetFallGuy(globalGameStateClient.CommonConfig);
-                    var fallGuysCharacterObj = UnityEngine.Object.Instantiate(fallGuysCharacterPrefab);;
-                    fallGuysCharacter = fallGuysCharacterObj.GetComponent<FallGuysCharacterController>();
-                    Singleton<CustomisationManager>.Instance.ApplyCustomisationsToFallGuy(fallGuysCharacter.CachedGameObject, Singleton<GlobalGameStateClient>.Instance.PlayerProfile.CustomisationSelections, -1);
-                    playerInput = fallGuysCharacterObj.AddComponent<FallGuysCharacterControllerInput>();
-                    playerInput.enabled = true;
-
-                    FallguyCustomisationHandler customise = fallGuysCharacterObj.GetComponent<FallguyCustomisationHandler>();
-
-                    Color col = new Color(0.98f, 0.22f, 0.45f, 1);
-                    customise.UpdateBodyColours(col, col);
-                    customise.UpdateSmoothness(0,0);
-                    customise.UpdateMetallic(0,0);
-                //    FaceplateOption fo = new FaceplateOption();
-                 //   fo.eyesColour = Color.red;
-                  //  fo.faceColour = Color.blue;
-                   // customise.UpdateFaceplateColours(fo);
-
-                    fallGuysCharacter.name = "FallGuy";
-                    fallGuysCharacter.transform.position = GameObject.Find("Spawn").transform.position;
-                    fallGuysCharacter.transform.rotation = GameObject.Find("Spawn").transform.rotation;
-                    fallGuysCharacter.IsControlledLocally = true;
-                    fallGuysCharacter.IsLocalPlayer = true;
-                    fallGuysCharacter.Lod = FG.Common.LODs.LodLevel.High;
-                    //           fallGuysCharacter.MantleMotorFunction = new FG.Common.Character.TutorialMotorFunctionMantle();
-
-                    playerInput.Start();
-                    playerInput.SetPlayerIndex(0);
-                    playerInput.AcceptInput = true;
-
-                    cameraDirector = Object.FindObjectOfType<CameraDirector>();
-                    cameraDirector.AddCloseCameraTarget(fallGuysCharacter.CachedGameObject, true);
-                    cameraDirector.SetDesiredCloseTarget(fallGuysCharacter.CachedGameObject);
-                    cameraDirector.UseCloseShot();
-
-                    Singleton<RewiredManager>.Instance.SetActiveMap(0);
-
-                    //clientGameManager = new ClientGameManager(GamePermission.Player, globalGameStateClient.ClientPlayerManager, globalGameStateClient.CommonConfig.VFXPrefabs, globalGameStateClient.NetObjectManager, true);
-                    //globalGameStateClient.GameStateView.SetClientGameManager(clientGameManager);
-                }
-            } catch (Exception ex)
-            {
-                MelonLogger.Msg(ex.ToString());
-            }
+            EventInstance? _musicEvt;
+            _musicEvt = Singleton<AudioManager>.Instance.CreateAudioEventWithKey(trackname).Value;
+            Singleton<AudioManager>.Instance.StartAudioEvent(_musicEvt.Value);
         }
-
     }
 }

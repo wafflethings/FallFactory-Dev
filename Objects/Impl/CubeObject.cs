@@ -25,7 +25,7 @@ namespace FG_Level_Loader
         {
             CubeObject lo = new CubeObject();
             lo.Properties["Position"] = pos;
-            lo.Properties["Scale"] = new Vector3(2, 2, 2);
+            lo.Properties["Scale"] = Loader.selectionCube.transform.localScale;
             lo.Properties["Rotation"] = Loader.selectionCube.transform.rotation;
             try { lo.Properties["Colour"] = new Color(float.Parse(Loader.rCube), float.Parse(Loader.gCube), float.Parse(Loader.bCube)); }
             catch { lo.Properties["Colour"] = new Color(0.2978f, 0.6573f, 0.9151f); }
@@ -52,6 +52,7 @@ namespace FG_Level_Loader
 
         public override void Update(GlobalGameStateClient ggsc)
         {
+            MelonLogger.Msg("clash royale 1");
             if (self == null)
             {
                 gameObjectType.transform.position += gameObjectType.transform.forward * 999999; // have to do this because for some weird reason the only way to get a PrimitiveType to a gameobject is with CreatePrimitive
@@ -59,23 +60,28 @@ namespace FG_Level_Loader
                 self = GameObject.Instantiate(gameObjectType);
             }
 
+            MelonLogger.Msg("clash royale 2");
+
             self.GetComponent<Renderer>().material = Singleton<GlobalGameStateClient>.Instance.CommonConfig.materials[0];
+            MelonLogger.Msg("clash royale 3");
             self.name = name;
             self.transform.position = (Vector3)Properties["Position"];
             self.transform.rotation = (Quaternion)Properties["Rotation"];
             self.transform.localScale = (Vector3)Properties["Scale"]; // set all the object-specific properties here
+            MelonLogger.Msg("clash royale 4");
             self.GetComponent<Renderer>().material.color = (Color)Properties["Colour"];
-            base.Update(ggsc);
-            MeshFilter = self.GetComponent<MeshFilter>();
-            if (self.GetComponent<OnClick>().selected)
-            {
-               self.GetComponent<OnClick>().Deselect();
-               self.GetComponent<OnClick>().Select();
-            }
+            MelonLogger.Msg("clash royale 5");
+            
+            MelonLogger.Msg("clash royale 6");
 
 
             self.AddComponent<StaticGeometryHashID>();
             self.GetComponent<StaticGeometryHashID>().HashID = (int)69.420;
+
+            MelonLogger.Msg("clash royale 7");
+            MeshFilter = self.GetComponent<MeshFilter>();
+
+            base.Update(ggsc);
         }
 
         public override string SaveData()

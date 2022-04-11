@@ -8,7 +8,7 @@
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>FG_Level_Loader</RootNamespace>
-    <AssemblyName>FG-Level-Loader</AssemblyName>
+    <AssemblyName>Fall Factory</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
@@ -46,6 +46,7 @@
     <Compile Include="DiscordSDK\LobbyManager.cs" />
     <Compile Include="ObjectPick.cs" />
     <Compile Include="Objects\Impl\CheckptObject.cs" />
+    <Compile Include="Objects\Impl\FanObject.cs" />
     <Compile Include="Objects\Impl\GravityObject.cs" />
     <Compile Include="Objects\Impl\CylinderObject.cs" />
     <Compile Include="Objects\Impl\SlopeObject.cs" />

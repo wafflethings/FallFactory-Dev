@@ -71,9 +71,9 @@ namespace FG_Level_Loader
             self.transform.localScale = (Vector3)Properties["Scale"]; // set all the object-specific properties here
             self.ChildByName("Conveyor_Code_Physics").GetComponent<COMMON_ConveyorBelt>()._speed = (float)Properties["Speed"];
 
-            base.Update(ggsc);
-
             MeshFilter = self.ChildByName("Conveyor_Renderers").ChildByName("PRP_Conveyor").GetComponent<MeshFilter>();
+
+            base.Update(ggsc);
         }
 
         public override string SaveData()

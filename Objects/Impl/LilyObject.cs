@@ -67,9 +67,9 @@ namespace FG_Level_Loader
             self.transform.localScale = (Vector3)Properties["Scale"]; // set all the object-specific properties here
             MelonLogger.Msg(self.transform.position.x + "|" + self.transform.position.y + "|" + self.transform.position.z);
 
-            base.Update(ggsc);
-
             MeshFilter = self.ChildByName("Visuals").ChildByName("PB_S05_Drum_L").ChildByName("ENV_S05_Drum_L_MO").GetComponent<MeshFilter>();
+
+            base.Update(ggsc);
         }
 
         public override string SaveData()

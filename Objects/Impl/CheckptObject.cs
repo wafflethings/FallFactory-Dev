@@ -67,8 +67,9 @@ namespace FG_Level_Loader
 
             self.AddComponent<CheckPt>();
 
-            base.Update(ggsc);
             MeshFilter = self.GetComponent<MeshFilter>();
+
+            base.Update(ggsc);
         }
 
         public override string SaveData()

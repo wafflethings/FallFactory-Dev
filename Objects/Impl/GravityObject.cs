@@ -63,15 +63,15 @@ namespace FG_Level_Loader
 
             self.name = name;
             self.GetComponent<COMMON_GravityModifierVolume>()._currentGravityModifier = (float)Properties["Strength"];
-            self.GetComponent<BoxCollider>().enabled = true;
             self.transform.position = (Vector3)Properties["Position"];
             self.transform.rotation = (Quaternion)Properties["Rotation"];
             self.transform.localScale = (Vector3)Properties["Scale"]; // set all the object-specific properties here
+
             MelonLogger.Msg(self.transform.position.x + "|" + self.transform.position.y + "|" + self.transform.position.z);
 
-            base.Update(ggsc);
-
             MeshFilter = self.ChildByName("Prefab_VFX_Gravity_Zone").GetComponent<MeshFilter>();
+
+            base.Update(ggsc);
         }
 
         public override string SaveData()
