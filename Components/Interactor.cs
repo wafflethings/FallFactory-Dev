@@ -2,7 +2,7 @@
 using MelonLoader;
 using UnityEngine;
 
-namespace FGTools_Internal
+namespace FallFactory
 {
     internal class Interactor : MonoBehaviour
     {

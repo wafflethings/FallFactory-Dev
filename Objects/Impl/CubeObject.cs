@@ -1,5 +1,4 @@
 ﻿using FGClient;
-using FGTools_Internal;
 using MelonLoader;
 using MPG.Utility;
 using System;
@@ -9,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace FG_Level_Loader
+namespace FallFactory
 {
     class CubeObject : LevelObject 
     {

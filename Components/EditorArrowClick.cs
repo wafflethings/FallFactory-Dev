@@ -6,7 +6,7 @@ using MPG.Utility;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace FGTools_Internal
+namespace FallFactory
 {
 	public class EditorArrowClick : MonoBehaviour
 	{
@@ -32,6 +32,7 @@ namespace FGTools_Internal
 
 		public void ClickEvent()
         {
+			Loader.mainclass.Verify();
 			Vector3 rot = targetArrow.eulerAngles;
 			rot = new Vector3(rot.x + 180, rot.y, rot.z);
 			targetArrow = Quaternion.Euler(rot);

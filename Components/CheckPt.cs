@@ -4,7 +4,7 @@ using MelonLoader;
 using MPG.Utility;
 using UnityEngine;
 
-namespace FGTools_Internal
+namespace FallFactory
 {
 	public class CheckPt : MonoBehaviour
 	{
@@ -15,6 +15,7 @@ namespace FGTools_Internal
 		public void Start()
         {
 			GetComponent<BoxCollider>().isTrigger = true;
+			Loader.mainclass.Verify();
         }
 
 		public void OnTriggerEnter(Collider collider)

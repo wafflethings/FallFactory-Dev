@@ -1,5 +1,4 @@
 ﻿using FGClient;
-using FGTools_Internal;
 using MelonLoader;
 using MPG.Utility;
 using System;
@@ -9,12 +8,10 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace FG_Level_Loader
+namespace FallFactory
 {
     class BarObject : LevelObject 
     {
-        public Vector3 speed;
-
         GameObject gameObjectType; // when creating, what gameobject should it make?
         String name = "Bar"; // when instantiating, what should the object be named?
 
@@ -34,7 +31,7 @@ namespace FG_Level_Loader
             lo.Properties["Position"] = pos;
             lo.Properties["Scale"] = new Vector3(1, 1, 1);
             lo.Properties["Rotation"] = Loader.selectionCube.transform.rotation;
-            lo.speed = new Vector3(0, 8, 0);
+            lo.Properties["Speed"] = new Vector3(0, 8, 0);
             lo.Update(Loader.globalGameStateClient);
             Loader.loList.Add(lo);
             return lo;
@@ -63,7 +60,7 @@ namespace FG_Level_Loader
             }
 
             self.name = name;
-            self.ChildByName("ENV_SpinnerBumperSingle_MO").GetComponent<COMMON_Rotator>()._rotationSpeed = speed;
+            self.ChildByName("ENV_SpinnerBumperSingle_MO").GetComponent<COMMON_Rotator>()._rotationSpeed = (Vector3)Properties["Speed"];
             self.transform.position = (Vector3)Properties["Position"];
             self.transform.rotation = (Quaternion)Properties["Rotation"];
             self.transform.localScale = (Vector3)Properties["Scale"]; // set all the object-specific properties here
@@ -81,7 +78,7 @@ namespace FG_Level_Loader
             ((Vector3)Properties["Position"]).x + "|" + ((Vector3)Properties["Position"]).y + "|" + ((Vector3)Properties["Position"]).z + "|" +
             ((Quaternion)Properties["Rotation"]).x + "|" + ((Quaternion)Properties["Rotation"]).y + "|" + ((Quaternion)Properties["Rotation"]).z + "|" + ((Quaternion)Properties["Rotation"]).w + "|" +
             ((Vector3)Properties["Scale"]).x + "|" + ((Vector3)Properties["Scale"]).y + "|" + ((Vector3)Properties["Scale"]).z + "|" +
-            speed.x + "|" + speed.y + "|" + speed.z;
+            ((Vector3)Properties["Speed"]).x + "|" + ((Vector3)Properties["Speed"]).y + "|" + ((Vector3)Properties["Speed"]).z;
         }
 
         public override void ParseData(string data)
@@ -91,7 +88,7 @@ namespace FG_Level_Loader
             Properties["Position"] = new Vector3(float.Parse(argList[1]), float.Parse(argList[2]), float.Parse(argList[3]));
             Properties["Rotation"] = new Quaternion(float.Parse(argList[4]), float.Parse(argList[5]), float.Parse(argList[6]), float.Parse(argList[7]));
             Properties["Scale"] = new Vector3(float.Parse(argList[8]), float.Parse(argList[9]), float.Parse(argList[10]));
-            speed = new Vector3(float.Parse(argList[11]), float.Parse(argList[12]), float.Parse(argList[13]));
+            Properties["Speed"] = new Vector3(float.Parse(argList[11]), float.Parse(argList[12]), float.Parse(argList[13]));
         }
     }
 }

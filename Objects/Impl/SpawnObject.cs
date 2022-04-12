@@ -1,5 +1,4 @@
 ﻿using FGClient;
-using FGTools_Internal;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace FG_Level_Loader
+namespace FallFactory
 {
     class SpawnObject : LevelObject 
     {

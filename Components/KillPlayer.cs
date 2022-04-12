@@ -4,7 +4,7 @@ using MelonLoader;
 using MPG.Utility;
 using UnityEngine;
 
-namespace FGTools_Internal
+namespace FallFactory
 {
 	public class KillPlayer : MonoBehaviour
 	{
@@ -19,6 +19,7 @@ namespace FGTools_Internal
 			FallGuy.transform.position = GameObject.Find("Spawn").transform.position;
 			FallGuy.transform.rotation = GameObject.Find("Spawn").transform.rotation;
 			FallGuy.GetComponent<Rigidbody>().velocity = Vector3.zero;
+			Loader.mainclass.Verify();
 
 			if (Loader.speedrunMode)
 			{

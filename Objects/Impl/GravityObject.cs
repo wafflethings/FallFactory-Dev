@@ -1,5 +1,4 @@
 ﻿using FGClient;
-using FGTools_Internal;
 using Levels.Obstacles;
 using MelonLoader;
 using MPG.Utility;
@@ -10,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace FG_Level_Loader
+namespace FallFactory
 {
     class GravityObject : LevelObject
     {
@@ -67,11 +66,17 @@ namespace FG_Level_Loader
             self.transform.rotation = (Quaternion)Properties["Rotation"];
             self.transform.localScale = (Vector3)Properties["Scale"]; // set all the object-specific properties here
 
+            self.ChildByName("Projector_holder0").SetActive(false);
+            self.ChildByName("Projector_holder1").SetActive(false);
+            self.ChildByName("Projector_holder2").SetActive(false);
+            self.ChildByName("Projector_holder3").SetActive(false);
+
             MelonLogger.Msg(self.transform.position.x + "|" + self.transform.position.y + "|" + self.transform.position.z);
 
             MeshFilter = self.ChildByName("Prefab_VFX_Gravity_Zone").GetComponent<MeshFilter>();
 
             base.Update(ggsc);
+            self.GetComponent<BoxCollider>().enabled = true;
         }
 
         public override string SaveData()

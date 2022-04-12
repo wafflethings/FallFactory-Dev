@@ -1,5 +1,4 @@
 ﻿using FGClient;
-using FGTools_Internal;
 using Levels.Obstacles;
 using MelonLoader;
 using MPG.Utility;
@@ -10,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace FG_Level_Loader
+namespace FallFactory
 {
     class FanObject : LevelObject
     {

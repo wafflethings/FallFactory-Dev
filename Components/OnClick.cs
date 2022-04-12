@@ -1,8 +1,7 @@
 ﻿using System;
-using FG_Level_Loader;
 using UnityEngine;
 
-namespace FGTools_Internal
+namespace FallFactory
 {
 	public class OnClick : MonoBehaviour
 	{
