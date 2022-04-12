@@ -239,6 +239,8 @@ namespace FallFactory
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
+            int inttest = 0;
+            MelonLogger.Msg("among " + inttest);
             //Does the scene already have a FallGuy?
             hasGuy = false;
 
@@ -248,30 +250,36 @@ namespace FallFactory
             selectionCube.active = false;
             selectionCube.transform.position = Camera.current.transform.position + Camera.current.transform.forward * 20;
             selectionCube.transform.localScale = new Vector3(2, 2, 2);
-
+            inttest++;
+            MelonLogger.Msg("among " + inttest);
             loList.Clear();
 
             inEditor = false;
-
+            inttest++;
+            MelonLogger.Msg("among " + inttest);
             if (goDoEditor)
             {
                 MelonCoroutines.Start(EnableEditor(false));
                 goDoEditor = false;
                 selectionCube.active = true;
             }
-            
+            inttest++;
+            MelonLogger.Msg("among " + inttest);
 
             if (wipeScenes)
             {
                 GameObject.Destroy(GameObject.Find("----------------GAMEPLAY"));
                 GameObject.Destroy(GameObject.Find("----------------ENVIRONMENT"));
             }
+            inttest++;
+            MelonLogger.Msg("among " + inttest);
 
             if (doSceneLoad)
             {
                 PreloadSceneLoad();
             }
-
+            inttest++;
+            MelonLogger.Msg("among " + inttest);
             Camera.current.gameObject.AddComponent<Interactor>();
         }
 
@@ -885,6 +893,7 @@ namespace FallFactory
 
         public System.Collections.IEnumerator EnableEditor(bool doSceneLoad)
         {
+            MelonLogger.Msg("bruh");
             EnableLoading();
             isInGame = false;
             wipeScenes = true;
@@ -953,12 +962,12 @@ namespace FallFactory
 
         private System.Collections.IEnumerator DoPreload()
         {
-            float PerScene_Interval = 0.01f;
+            float PerScene_Interval = 0.1f;
             foreach (string[] s in PreloadRegistry) 
             {
-                while(!PreloadComplete) {
+         //       while(!PreloadComplete) {
                 yield return new WaitForSeconds(PerScene_Interval);
-                    }
+          //          }
                 Preload(s[0], s[1], s[2]);
             }
         }
