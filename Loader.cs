@@ -35,8 +35,6 @@ namespace FallFactory
 
     public class Loader : MelonMod
     {
-        //Set to false when a preload starts and set to true when it finishes. Used to wait while it has not loaded yet.
-        bool PreloadComplete = true;
         //Since Loader has some non-static fields that need to be used in a static context, we set this to the current instance of the Loader class.
         public static Loader mainclass;
 
@@ -128,7 +126,9 @@ namespace FallFactory
         {
             "clicky_blueprint",
             "pek_blueprint",
-            "pek_fellows"
+            "pek_fellows",
+            "techro_keyartload",
+            "kingb_whipandnaenae"
         };
 
         //current page for the level select ui
@@ -281,6 +281,14 @@ namespace FallFactory
             inttest++;
             MelonLogger.Msg("among " + inttest);
             Camera.current.gameObject.AddComponent<Interactor>();
+
+            try
+            {
+                AssetBundle assetBundle = Resources.FindObjectsOfTypeAll<AssetBundle>()[0];
+                Texture2D asset = assetBundle.LoadAsset("AwesomeLoading").Cast<Texture2D>();
+                Sprite daSprite = Sprite.Create(asset, new Rect(0.0f, 0.0f, asset.width, asset.height), new Vector2(0.5f, 0.5f), 100.0f);
+                GameObject.Find("Prefab_UI_BootSplash(Clone)").ChildByName("Sprite").GetComponent<UnityEngine.UI.Image>().sprite = daSprite;
+            } catch { }
         }
 
         void EnableLoading()
@@ -441,10 +449,9 @@ namespace FallFactory
 
             EnableLoading();
 
-            //Set metadata - what level we're in, if we're in editor or in game, and tell FF whether it should clear scenes of objects on load.
+            //Set metadata - what level we're in, if we're in editor, and tell FF whether it should clear scenes of objects on load.
             levelSelected = filen;
             inEditor = false;
-            isInGame = true;
             wipeScenes = true;
 
             SceneManager.LoadScene("FallGuy_DodgeFall");
@@ -482,6 +489,9 @@ namespace FallFactory
 
             fagus(true);
             loading.SetActive(false);
+
+            //set in game, has to be now so you can't pause in the loading
+            isInGame = true;
         }
 
         public override void OnUpdate()
@@ -776,6 +786,7 @@ namespace FallFactory
                         lo.Update(globalGameStateClient);
                         loList.Add(lo);*/
 
+                        #region IMPORTANT PART - Object registry
                         if (argList[0] == "Cube")
                         {
                             CubeObject co = new CubeObject();
@@ -859,7 +870,9 @@ namespace FallFactory
                             co.ParseData(readLine);
                             co.Update(globalGameStateClient);
                             loList.Add(co);
-                        } else 
+                            #endregion
+                        }
+                        else 
                         {
                             //kill yourself
                             MelonLogger.Msg("a".Substring(4));
@@ -928,7 +941,6 @@ namespace FallFactory
             GameObject prefab = null;
             foreach (var obj in config.networkedObjectPrefabs)
             {
-                MelonLogger.Msg(obj.name);
                 if (obj.name == prefabName) prefab = obj;
             }
             return prefab;
@@ -939,7 +951,6 @@ namespace FallFactory
             GameObject prefab = null;
             foreach (var obj in config.networkedObjectPrefabs)
             {
-                MelonLogger.Msg(obj.name);
                 if (obj.name == "FallGuy") prefab = obj;
             }
             return prefab;
@@ -974,7 +985,6 @@ namespace FallFactory
 
         public void Preload(String scene, String goName, String saveName)
         {
-            PreloadComplete = false;
             preloadGameobj = goName;
             preloadScene = scene;
             preloadSaveName = saveName;
@@ -994,7 +1004,6 @@ namespace FallFactory
             for (int i = 0; i < objs.Count; i++)
             {
                 objs[i].active = true;
-                MelonLogger.Msg(objs[i].name + "|" + objs[i].name.Equals(preloadGameobj));
                 if (objs[i].name.Equals(preloadGameobj))
                 {
                     GameObject foundObject = objs[i];
@@ -1002,7 +1011,6 @@ namespace FallFactory
                     newObj.name = preloadSaveName;
                     newObj.transform.position = new Vector3(999999999999999999, 99999999999999999, 999999999999999999);
                     preloadList.Add(newObj);
-                    PreloadComplete = true;
                     break;
                 }
             }
@@ -1036,7 +1044,7 @@ namespace FallFactory
                 }
                 catch { }
 
-                if (!hasGuy || !demo)
+                if (!hasGuy)
                 {
                     hasGuy = true;
 
@@ -1094,6 +1102,7 @@ namespace FallFactory
 
         public static void fagus(bool Yeah)
         {
+            preloadParent.SetActive(false);
             try
             {
                 foreach (LevelObject cpo in loList)
@@ -1112,9 +1121,21 @@ namespace FallFactory
                 r._syncToServer = false;
             }
 
-            foreach (COMMON_GravityModifierVolume g in GameObject.FindObjectsOfType<COMMON_GravityModifierVolume>())
+            foreach (GameObject g in GameObject.FindObjectsOfType<GameObject>())
             {
-                g.gameObject.GetComponent<BoxCollider>().enabled = true;
+                try
+                {
+                 //   MelonLogger.Msg(g.name);
+                    if (g.name == "Gravity")
+                    {
+                        MelonLogger.Msg(g.GetComponent<BoxCollider>().enabled + "i sure do love among us");
+                        g.GetComponent<BoxCollider>().enabled = true;
+                        MelonLogger.Msg(g.GetComponent<BoxCollider>().enabled + "and now");
+                    }
+                } catch (Exception ex)
+                {
+                    MelonLogger.Msg("i hate among us" + ex.ToString()); 
+                }
             }
 
             amogo.ChildByName("Top Bar").active = false;
@@ -1393,7 +1414,7 @@ namespace FallFactory
 
             if (page <= 0) { return; }
 
-            if (Files.Count() >= ((page - 1) * 5))
+            if (Files.Count()-1 >= ((page - 1) * 5))
             {
                 okayge.ChildByName("Level Picker").SetActive(true);
 

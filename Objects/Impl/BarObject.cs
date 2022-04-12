@@ -45,6 +45,7 @@ namespace FallFactory
             objForList.Properties["Position"] = Properties["Position"];
             objForList.Properties["Scale"] = Properties["Scale"];
             objForList.Properties["Rotation"] = Properties["Rotation"];
+            objForList.Properties["Speed"] = Properties["Speed"];
             objectList.Add(objForList); // creates a new object, applies the properties to it, and adds it to the list
         }
 

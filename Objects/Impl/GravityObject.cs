@@ -58,6 +58,7 @@ namespace FallFactory
                 gameObjectType.transform.position += gameObjectType.transform.forward * 999999; // have to do this because for some weird reason the only way to get a PrimitiveType to a gameobject is with CreatePrimitive
                 // but when i do that it makes the GO so i have move it way off, cant destroy or then it only can update once
                 self = GameObject.Instantiate(gameObjectType);
+                self.GetComponent<BoxCollider>().enabled = true;
             }
 
             self.name = name;
@@ -76,7 +77,6 @@ namespace FallFactory
             MeshFilter = self.ChildByName("Prefab_VFX_Gravity_Zone").GetComponent<MeshFilter>();
 
             base.Update(ggsc);
-            self.GetComponent<BoxCollider>().enabled = true;
         }
 
         public override string SaveData()
