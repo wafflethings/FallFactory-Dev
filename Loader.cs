@@ -35,6 +35,8 @@ namespace FallFactory
 
     public class Loader : MelonMod
     {
+        //Set to false when a preload starts and set to true when it finishes. Used to wait while it has not loaded yet.
+        bool PreloadComplete = true;
         //Since Loader has some non-static fields that need to be used in a static context, we set this to the current instance of the Loader class.
         public static Loader mainclass;
 
@@ -117,8 +119,8 @@ namespace FallFactory
         GameObject okayge;
 
         //the objects that show in the UI where you pick what u wanna place
-        //fuckshit[0] is env, 1 is deco, 3 is objs, 4 triggers, 5 gizmos
-        ObjectPick[][] fuckshit;
+        //ObjectMenu[0] is env, 1 is deco, 3 is objs, 4 triggers, 5 gizmos
+        ObjectPick[][] ObjectMenu;
 
         LevelObject lastpick;
 
@@ -186,7 +188,7 @@ namespace FallFactory
 
             AssetBundle.LoadFromFile(Path.Combine(MelonUtils.GameDirectory, @"Mods\Fall Factory\MainAssets.KEL"));
 
-            fuckshit = new ObjectPick[][]
+            ObjectMenu = new ObjectPick[][]
             {
 
             //env
@@ -474,55 +476,6 @@ namespace FallFactory
             loading.SetActive(false);
         }
 
-        public void LevelList(int page)
-        {
-            DirectoryInfo d = new DirectoryInfo(levelsPath);
-            FileInfo[] Files = d.GetFiles("*.ffl");
-
-            if(page <= 0) { return; }
-
-            if (Files.Count() >= ((page-1)* 5))
-            {
-                okayge.ChildByName("Level Picker").SetActive(true);
-
-                curPage = page;
-                okayge.ChildByName("Level Picker").ChildByName("Text (3)").GetComponent<UnityEngine.UI.Text>().text = 
-                    String.Format("Page {0} of {1}", page, Math.Ceiling(float.Parse(Files.Count().ToString()) / 5));
-                okayge.ChildByName("Level Picker").ChildByName("Text (2)").GetComponent<UnityEngine.UI.Text>().text = 
-                    okayge.ChildByName("Level Picker").ChildByName("Text (3)").GetComponent<UnityEngine.UI.Text>().text;
-                ClearLevelPick();
-                try
-                {
-                    int y = 0;
-                    int shift = -55;
-                    GameObject temp = okayge.ChildByName("Level Picker").ChildByName("Template");
-
-                    temp.active = true;
-
-                    foreach (FileInfo file in Files)
-                    {
-                        int yepIndex = Files.ToList().IndexOf(file);
-                        if (yepIndex >= (page-1) * 5 && yepIndex < page * 5)
-                        {
-                            GameObject go = GameObject.Instantiate(temp);
-                            go.transform.SetParent(okayge.ChildByName("Level Picker").transform); 
-                            go.transform.localScale = Vector2.one;
-                            go.GetComponent<RectTransform>().anchoredPosition = new Vector3(temp.GetComponent<RectTransform>().anchoredPosition.x, (y * shift) + temp.GetComponent<RectTransform>().anchoredPosition.y, 0);
-                            go.ChildByName("Text").GetComponent<UnityEngine.UI.Text>().text = file.Name;
-                            //go.ChildByName("Text (1)").GetComponent<UnityEngine.UI.Text>().text = file.Name;
-
-                            Action act = () => MelonCoroutines.Start(PlayLevel(file.Name));
-                            UnityAction ua = (UnityAction)act;
-                            go.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-                            y++;
-                        }
-                    }
-                    temp.active = false;
-                }
-                catch { }
-            }
-        }
-
         public override void OnUpdate()
         {
             if (Input.GetKeyDown(KeyCode.F6))
@@ -761,7 +714,6 @@ namespace FallFactory
                 MelonLogger.Msg(loList.Count() + "amongus");
                 foreach (LevelObject lo in loList)
                 {
-                    MelonLogger.Msg("joemama");
                     try
                     {
                         if (lo.self != null)
@@ -984,7 +936,7 @@ namespace FallFactory
             return prefab;
         }
 
-    #region Preload stuff, don't mess with it (code is bad and old)
+        #region Preload stuff, probably don't mess with it unless you can optimise or fix it (code is bad and old)
         List<GameObject> FindSceneObjects(String sceneName)
         {
             List<GameObject> objs = new List<GameObject>();
@@ -1001,16 +953,19 @@ namespace FallFactory
 
         private System.Collections.IEnumerator DoPreload()
         {
-            float PerScene_Interval = 0.05f;
+            float PerScene_Interval = 0.01f;
             foreach (string[] s in PreloadRegistry) 
             {
+                while(!PreloadComplete) {
                 yield return new WaitForSeconds(PerScene_Interval);
+                    }
                 Preload(s[0], s[1], s[2]);
             }
         }
 
         public void Preload(String scene, String goName, String saveName)
         {
+            PreloadComplete = false;
             preloadGameobj = goName;
             preloadScene = scene;
             preloadSaveName = saveName;
@@ -1038,6 +993,7 @@ namespace FallFactory
                     newObj.name = preloadSaveName;
                     newObj.transform.position = new Vector3(999999999999999999, 99999999999999999, 999999999999999999);
                     preloadList.Add(newObj);
+                    PreloadComplete = true;
                     break;
                 }
             }
@@ -1058,7 +1014,7 @@ namespace FallFactory
 
         #endregion
 
-    #region Spawning Fall Guy
+        #region Spawning Fall Guy
 
         public static void SpawnFallGuy()
         {
@@ -1168,7 +1124,7 @@ namespace FallFactory
 
         #endregion
 
-    #region Old 0.2.3 demo UI - remove soon!
+        #region Old 0.2.3 demo UI - remove soon!
         public override void OnGUI()
         {
 
@@ -1299,9 +1255,9 @@ namespace FallFactory
             // We instantiate it, and add the component that makes the dropdown arrow work.
             amogo = GameObject.Instantiate(prefab);
             amogo.ChildByName("Top Bar").ChildByName("Arrow").ChildByName("Button").gameObject.AddComponent<EditorArrowClick>();
-            //amogo.ChildByName("Bottom Bar").ChildByName("Arrow").ChildByName("Button").gameObject.AddComponent<EditorArrowClick>().down = true;
             amogo.ChildByName("Options Menu").ChildByName("Confirm").SetActive(true);
 
+            #region Unused code, but keep it since I might need it later
             /*         AssetBundle assetBundle = AssetBundle.LoadFromFile(Path.Combine(MelonUtils.GameDirectory, @"Mods\FFAssets\testscene"));
 
                      if (assetBundle.isStreamedSceneAssetBundle)
@@ -1314,6 +1270,7 @@ namespace FallFactory
                      // Sprite daSprite = Sprite.Create(asset, new Rect(0.0f, 0.0f, asset.width, asset.height), new Vector2(0.5f, 0.5f), 100.0f);
                      //Sprite fgLogo = GameObject.Find("Fall Guys logo").GetComponent<UnityEngine.UI.Image>().sprite = daSprite;
                      // GameObject.Find("Fall Guys logo").transform.localScale = new Vector3(2.76f, 1.7f, 1); */
+            #endregion
 
             #region This part is big - just assigning actions to buttons.
             Action act;
@@ -1342,28 +1299,26 @@ namespace FallFactory
                 GameObject.Find("Yeah").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
                 ua = (UnityAction)(() => amogo.ChildByName("Options Menu").ChildByName("Confirm").SetActive(false));
                 GameObject.Find("Nah").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-                //  ua = (UnityAction)(Action)IDunnoWhyItWontWorkNormally;
             } catch { }
 
             try
             {
-                act = () => ShowPicker(0);
-                ua = (UnityAction)act;
+                ua = (UnityAction)(() => ShowPicker(0));
                 amogo.ChildByName("Top Bar").ChildByName("Geometry").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-                act = () => ShowPicker(1);
-                ua = (UnityAction)act;
+
+                ua = (UnityAction)(() => ShowPicker(1));
                 amogo.ChildByName("Top Bar").ChildByName("Decor").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-                act = () => ShowPicker(2);
-                ua = (UnityAction)act;
+
+                ua = (UnityAction)(() => ShowPicker(2));
                 amogo.ChildByName("Top Bar").ChildByName("Objects").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-                act = () => ShowPicker(3);
-                ua = (UnityAction)act;
+
+                ua = (UnityAction)(() => ShowPicker(3));
                 amogo.ChildByName("Top Bar").ChildByName("Triggers").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-                act = () => ShowPicker(4);
-                ua = (UnityAction)act;
+
+                ua = (UnityAction)(() => ShowPicker(4));
                 amogo.ChildByName("Top Bar").ChildByName("Gizmos").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-                act = () => amogo.ChildByName("Object Selection").active = false;
-                ua = (UnityAction)act;
+
+                ua = (UnityAction)(() => amogo.ChildByName("Object Selection").active = false);
                 amogo.ChildByName("Object Selection").ChildByName("Exit").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
 
                 act = () => amogo.ChildByName("Watermark").ChildByName("Image").GetComponent<UnityEngine.UI.Image>().sprite = Sprite.Create(Utils.TexByName("i have aids"), new Rect(0, 0, 940, 477), new Vector2(0.5f, 0.5f));
@@ -1407,7 +1362,8 @@ namespace FallFactory
             FromBundle("Cylinder");
         }
 
-        void ClearFuckshit()
+        #region For the weird menus with objects, namely LevelSelect + ObjectPicker
+        void ClearObjectMenu()
         {
             //Name self explanatory 
             for (int i2 = 0; i2 < amogo.ChildByName("Object Selection").transform.childCount; i2++)
@@ -1418,6 +1374,55 @@ namespace FallFactory
                 {
                     GameObject.Destroy(obj);
                 }
+            }
+        }
+
+        public void LevelList(int page)
+        {
+            DirectoryInfo d = new DirectoryInfo(levelsPath);
+            FileInfo[] Files = d.GetFiles("*.ffl");
+
+            if (page <= 0) { return; }
+
+            if (Files.Count() >= ((page - 1) * 5))
+            {
+                okayge.ChildByName("Level Picker").SetActive(true);
+
+                curPage = page;
+                okayge.ChildByName("Level Picker").ChildByName("Text (3)").GetComponent<UnityEngine.UI.Text>().text =
+                    String.Format("Page {0} of {1}", page, Math.Ceiling(float.Parse(Files.Count().ToString()) / 5));
+                okayge.ChildByName("Level Picker").ChildByName("Text (2)").GetComponent<UnityEngine.UI.Text>().text =
+                    okayge.ChildByName("Level Picker").ChildByName("Text (3)").GetComponent<UnityEngine.UI.Text>().text;
+                ClearLevelPick();
+                try
+                {
+                    int y = 0;
+                    int shift = -55;
+                    GameObject temp = okayge.ChildByName("Level Picker").ChildByName("Template");
+
+                    temp.active = true;
+
+                    foreach (FileInfo file in Files)
+                    {
+                        int yepIndex = Files.ToList().IndexOf(file);
+                        if (yepIndex >= (page - 1) * 5 && yepIndex < page * 5)
+                        {
+                            GameObject go = GameObject.Instantiate(temp);
+                            go.transform.SetParent(okayge.ChildByName("Level Picker").transform);
+                            go.transform.localScale = Vector2.one;
+                            go.GetComponent<RectTransform>().anchoredPosition = new Vector3(temp.GetComponent<RectTransform>().anchoredPosition.x, (y * shift) + temp.GetComponent<RectTransform>().anchoredPosition.y, 0);
+                            go.ChildByName("Text").GetComponent<UnityEngine.UI.Text>().text = file.Name;
+                            //go.ChildByName("Text (1)").GetComponent<UnityEngine.UI.Text>().text = file.Name;
+
+                            Action act = () => MelonCoroutines.Start(PlayLevel(file.Name));
+                            UnityAction ua = (UnityAction)act;
+                            go.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+                            y++;
+                        }
+                    }
+                    temp.active = false;
+                }
+                catch { }
             }
         }
 
@@ -1435,12 +1440,11 @@ namespace FallFactory
             }
         }
 
-        void ShowPicker(int whichFuckShit)
+        void ShowPicker(int whichObjectMenu)
         {
             //angry birds
 
             //Update from 11/04/22: I don't understand the above comment.
-
 
             amogo.ChildByName("Object Selection").active = true;
 
@@ -1460,9 +1464,9 @@ namespace FallFactory
             var morgu = new GameObject();
 
             // Since there is only one canvas for the object selector, we clear so last time's buttons disappear.
-            ClearFuckshit();
+            ClearObjectMenu();
 
-            foreach (ObjectPick IncrementObject in fuckshit[whichFuckShit])
+            foreach (ObjectPick IncrementObject in ObjectMenu[whichObjectMenu])
             {
                 //Increment it, this code it a little wack but it doesn't need changing.
                 row++;
@@ -1492,6 +1496,7 @@ namespace FallFactory
             //Work is done with the template, so it's gone.
             template.active = false;
         }
+        #endregion
 
         static void PlayFMOD(string bankname, string trackname)
         {

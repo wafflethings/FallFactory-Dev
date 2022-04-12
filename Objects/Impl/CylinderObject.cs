@@ -13,7 +13,6 @@ namespace FallFactory
 {
     class CylinderObject : LevelObject 
     {
-        public Color colour;
 
         GameObject gameObjectType; // when creating, what gameobject should it make?
         String name = "Cylinder"; // when instantiating, what should the object be named?
