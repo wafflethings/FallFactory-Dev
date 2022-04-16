@@ -52,6 +52,19 @@ namespace FallFactory
             return new GameObject();
         }
 
+        public static List<GameObject> ChildrenList(this GameObject from)
+        {
+            List<GameObject> children = new List<GameObject>();
+            int count = 0;
+            while (count < from.transform.childCount)
+            {
+                children.Add(from.transform.GetChild(count).gameObject);
+                count++;
+            }
+
+            return children;
+        }
+
         [Obsolete("GetFirstChildOfName(go, name) is deprecated, please use go.ChildByName(name) instead.")]
         public static GameObject GetFirstChildOfName(GameObject from, string name)
         {

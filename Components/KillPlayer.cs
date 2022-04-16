@@ -15,11 +15,15 @@ namespace FallFactory
 		public void OnCollisionEnter(Collision collision)
 		{
 			GameObject MainGameobject = collision.gameObject;
-			GameObject FallGuy = GameObject.Find("FallGuy");
-			FallGuy.transform.position = GameObject.Find("Spawn").transform.position;
-			FallGuy.transform.rotation = GameObject.Find("Spawn").transform.rotation;
-			FallGuy.GetComponent<Rigidbody>().velocity = Vector3.zero;
-			Loader.mainclass.Verify();
+			
+			if (MainGameobject.name.Contains("FallGuy"))
+			{
+				GameObject FallGuy = GameObject.Find("FallGuy");
+				FallGuy.transform.position = GameObject.Find("Spawn").transform.position;
+				FallGuy.transform.rotation = GameObject.Find("Spawn").transform.rotation;
+				FallGuy.GetComponent<Rigidbody>().velocity = Vector3.zero;
+				Loader.mainclass.Verify();
+			}
 
 			if (Loader.speedrunMode)
 			{

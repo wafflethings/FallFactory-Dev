@@ -1,6 +1,7 @@
 ﻿#region Imports
 using AudioConsts;
 using Events;
+using Fall_Factory.Stages;
 using FG.Common;
 using FG.Common.CMS;
 using FG.Common.Definition;
@@ -18,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using UnhollowerRuntimeLib;
@@ -84,10 +86,10 @@ namespace FallFactory
         public static string gCube = "";
         public static string bCube = "";
 
-        //temporary string. used for the circle textbox
-        string lol = "1";
         //also temp, for square size
         string asdasda = "2";
+        string asdasda1 = "2";
+        string asdasda2 = "2";
 
         //objects that have been ctrl c'd
         List<LevelObject> clipboard = new List<LevelObject>();
@@ -110,7 +112,7 @@ namespace FallFactory
 
         //self expl
         public static bool speedrunMode = false;
-
+        
         public static GameObject selectionCube;
 
         //mode picker ui
@@ -129,6 +131,34 @@ namespace FallFactory
             "pek_fellows",
             "techro_keyartload",
             "kingb_whipandnaenae"
+        };
+
+        Stage[] Stages =
+        {
+            new S1_Clouds(),
+            new S1_Skybox_BlueTiles(),
+            new S1_Slime(),
+            new S1_Terrain(),
+
+            new S2_Clouds(),
+            new S2_Skybox_PeachTiles(),
+            new S2_Skybox_PinkTiles(),
+            new S2_Terrain(),
+
+            new S3_Clouds(),
+            new S3_Skybox_LavenderTiles(),
+            new S3_Slime(),
+            new S3_Terrain(),
+
+            new S4_Clouds(),
+            new S4_Skybox_PurpleTiles(),
+            new S4_Skybox_PurpOrangePinkGradient(),
+            new S4_Slime(),
+
+            new S5_Clouds(),
+            new S5_Skybox_BluYellowGreenGradient(),
+            new S5_Skybox_TreeBG(),
+            new S5_Slime()
         };
 
         //current page for the level select ui
@@ -172,6 +202,7 @@ namespace FallFactory
                 MelonLogger.Msg(e.ToString());
             }
         }
+        
         public override void OnApplicationStart()
         {
             Verify();
@@ -237,6 +268,7 @@ namespace FallFactory
         }
 
 
+
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
             int inttest = 0;
@@ -244,12 +276,15 @@ namespace FallFactory
             //Does the scene already have a FallGuy?
             hasGuy = false;
 
-            GameObject.Destroy(selectionCube);
-            selectionCube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            selectionCube.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f);
-            selectionCube.active = false;
-            selectionCube.transform.position = Camera.current.transform.position + Camera.current.transform.forward * 20;
-            selectionCube.transform.localScale = new Vector3(2, 2, 2);
+            try
+            {
+                GameObject.Destroy(selectionCube);
+                selectionCube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                selectionCube.GetComponent<Renderer>().material.color = new Color(1f, 1f, 1f);
+                selectionCube.active = false;
+                selectionCube.transform.position = Camera.current.transform.position + Camera.current.transform.forward * 20;
+                selectionCube.transform.localScale = new Vector3(2, 2, 2);
+            } catch { }
             inttest++;
             MelonLogger.Msg("among " + inttest);
             loList.Clear();
@@ -311,7 +346,7 @@ namespace FallFactory
             {
                 if(mod != this || MelonHandler.Mods.Count > 1)
                 {
-                    Application.Quit();
+               //     Application.Quit();
                 }
             }
         }
@@ -454,16 +489,30 @@ namespace FallFactory
             inEditor = false;
             wipeScenes = true;
 
-            SceneManager.LoadScene("FallGuy_DodgeFall");
+            int StageID = 0;
+            string theScene = "FallGuy_DodgeFall";
+            try
+            {
+                StageID = int.Parse(File.ReadLines(Path.Combine(levelsPath, levelSelected)).First().Split('|')[4]);
+                theScene = Stages[StageID].Scene;
+            } catch { }
+
+            wipeScenes = false;
+
+            SceneManager.LoadScene(theScene);
             yield return new WaitForSeconds(1f);
-            while (SceneManager.GetActiveScene().name != "FallGuy_DodgeFall")
+            while (SceneManager.GetActiveScene().name != theScene)
             {
                  yield return new WaitForSeconds(0.1f);
             }
 
-            //Disable stupid intro cams, so the main camera is the FallGuy player cam.
-            GameObject introCams = GameObject.Find("IntroCams");
-            introCams.active = false;
+            try
+            {
+                //Disable stupid intro cams, so the main camera is the FallGuy player cam.
+                GameObject introCams = GameObject.Find("IntroCams");
+                introCams.active = false;
+            }
+            catch { }
             yield return new WaitForSeconds(1f);
 
             //Dear god, this code is really bad.
@@ -480,18 +529,18 @@ namespace FallFactory
                 //Wait till level fully loads...
                 yield return new WaitForSeconds(0.1f);
             }
-            try
-            {
                 //Then wipe the scene.
-                GameObject.Destroy(GameObject.Find("----------------GAMEPLAY"));
-                GameObject.Destroy(GameObject.Find("----------------ENVIRONMENT"));
-            } catch { }
+                try
+                {
+                    Stages[StageID].Clean();
+                } catch 
+                {
+                    GameObject.Destroy(GameObject.Find("----------------GAMEPLAY"));
+                    GameObject.Destroy(GameObject.Find("----------------ENVIRONMENT"));
+                }
 
             fagus(true);
             loading.SetActive(false);
-
-            //set in game, has to be now so you can't pause in the loading
-            isInGame = true;
         }
 
         public override void OnUpdate()
@@ -643,6 +692,21 @@ namespace FallFactory
                 {
                     if(Input.GetKeyDown(KeyCode.Escape)) { cool.SetActive(true);  Time.timeScale = 0; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
                     }
+
+                    if(Input.GetKeyDown(KeyCode.R))
+                    {
+                        GameObject FallGuy = GameObject.Find("FallGuy");
+                        FallGuy.transform.position = GameObject.Find("Spawn").transform.position;
+                        FallGuy.transform.rotation = GameObject.Find("Spawn").transform.rotation;
+                        FallGuy.GetComponent<Rigidbody>().velocity = Vector3.zero;
+                        Loader.mainclass.Verify();
+
+                        if (Loader.speedrunMode)
+                        {
+                            //Loader.fagus(false);
+                            Loader.resetKek();
+                        }
+                    }
                     cameraDirector.HandlePlayerCameraControls();
                 }
                 catch
@@ -680,7 +744,7 @@ namespace FallFactory
                     Vector3 YEP = Camera.current.transform.position + Camera.current.transform.forward * 20;
                     v3 = new Vector3(Screen.width - v3.x, Screen.height - v3.y, (Camera.current.transform.forward * 20).y);;
               //      MelonLogger.Msg("abog1");
-                    pagman.Properties["Position"] = new Vector3((int)(Camera.main.ScreenToWorldPoint(v3).x) * (selectionCube.transform.localScale.x / 2), YEP.y, (int)(Camera.main.ScreenToWorldPoint(v3).z) * (selectionCube.transform.localScale.z / 2));
+                    pagman.Properties["Position"] = new Vector3((int)(Camera.main.ScreenToWorldPoint(v3).x) * 1, YEP.y, (int)(Camera.main.ScreenToWorldPoint(v3).z) * 1);
                //     MelonLogger.Msg("abog2");
                     pagman.self.transform.position = (Vector3)pagman.Properties["Position"];
                //     MelonLogger.Msg("abog3");
@@ -780,13 +844,15 @@ namespace FallFactory
                         string[] argList = readLine.Split('|');
                         lastLine = readLine;
 
-
-                        /*LevelObject lo = Registry[argList[0]][1];
-                        lo.ParseData(readLine);
-                        lo.Update(globalGameStateClient);
-                        loList.Add(lo);*/
-
                         #region IMPORTANT PART - Object registry
+                        if (argList[0] == "LEVELPROPERTIES")
+                        {
+                            PropsObject co = new PropsObject();
+                            co.ParseData(readLine);
+                            co.Update(globalGameStateClient);
+                            loList.Insert(0,co);
+                        }
+                        else
                         if (argList[0] == "Cube")
                         {
                             CubeObject co = new CubeObject();
@@ -874,8 +940,11 @@ namespace FallFactory
                         }
                         else 
                         {
-                            //kill yourself
-                            MelonLogger.Msg("a".Substring(4));
+                            if (argList[0] != "" || !argList[0].StartsWith("//"))
+                            {
+                                //kill yourself
+                                MelonLogger.Msg("a".Substring(4));
+                            }
                         }
                     }
                 }
@@ -893,14 +962,17 @@ namespace FallFactory
                     "\nI have no idea why this is happening, so please send me a crash report?" +
                     "\nJoin the Fall Factory Discord, discord.gg/Q5hqfFckas, and send a report in the channel called #[]〕internal-error." +
                     "\nThe details I need have been copied to your clipboard." +
-                    "\n\nThanks for your help keeping FF barely functional.", "Fall Factory Error!", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
+                    "\n\nThanks for your help keeping FF barely functional.\n\nIf it is possible, FF will try to load the level, but things may be broken.", "Fall Factory Error!", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
 
                 err += "\nThe exception is: \n```" + gaming + "```"; 
                 err += "\nThe last line is: \n```" + lastLine + "```";
 
                 System.Windows.Forms.Clipboard.SetText(err);
 
-                MelonCoroutines.Start(mainclass.FFMainMenu_NotOnInit());
+                if (ex.ToString().Contains("startIndex"))
+                {
+                    MelonCoroutines.Start(mainclass.FFMainMenu_NotOnInit());
+                }
             }
         }
 
@@ -1121,23 +1193,6 @@ namespace FallFactory
                 r._syncToServer = false;
             }
 
-            foreach (GameObject g in GameObject.FindObjectsOfType<GameObject>())
-            {
-                try
-                {
-                 //   MelonLogger.Msg(g.name);
-                    if (g.name == "Gravity")
-                    {
-                        MelonLogger.Msg(g.GetComponent<BoxCollider>().enabled + "i sure do love among us");
-                        g.GetComponent<BoxCollider>().enabled = true;
-                        MelonLogger.Msg(g.GetComponent<BoxCollider>().enabled + "and now");
-                    }
-                } catch (Exception ex)
-                {
-                    MelonLogger.Msg("i hate among us" + ex.ToString()); 
-                }
-            }
-
             amogo.ChildByName("Top Bar").active = false;
             amogo.ChildByName("Bottom Bar").active = false;
             if (speedrunMode)
@@ -1150,6 +1205,24 @@ namespace FallFactory
             {
                 SpawnFallGuy();
             }
+
+            /*foreach (GameObject g in GameObject.FindObjectsOfType<GameObject>())
+            {
+                try
+                {
+                    //   MelonLogger.Msg(g.name);
+                    if (g.name == "Gravity")
+                    {
+                        MelonLogger.Msg(g.GetComponent<BoxCollider>().enabled + "i sure do love among us");
+                        g.GetComponent<BoxCollider>().enabled = true;
+                        MelonLogger.Msg(g.GetComponent<BoxCollider>().enabled + "and now");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MelonLogger.Msg("i hate among us" + ex.ToString());
+                }
+            }*/
         }
 
         #endregion
@@ -1162,41 +1235,30 @@ namespace FallFactory
             {
                 if (!demo)
                 {
-                    if (GUI.Button(new Rect(20, 100, 90, 20), "FallGuy"))
+                    if (GUI.Button(new Rect(123, 100+80, 90, 20), "FallGuy"))
                     {
                         fagus(true);
                     }
-                    if (GUI.Button(new Rect(20, 120, 90, 20), "Spawnpoint"))
-                    {
-                        pagman = new SpawnObject();
-                    }
-                    if (GUI.Button(new Rect(20, 160, 90, 20), "Save"))
+                    if (GUI.Button(new Rect(123, 160 + 80, 90, 20), "Save"))
                     {
                         Save();
                     }
-                    if (GUI.Button(new Rect(20, 180, 90, 20), "Load"))
+                    if (GUI.Button(new Rect(123, 180 + 80, 90, 20), "Load"))
                     {
                         Load();
                     }
-                    rCube = GUI.TextField(new Rect(20, 200, 90, 20), rCube);
-                    gCube = GUI.TextField(new Rect(20, 220, 90, 20), gCube);
-                    bCube = GUI.TextField(new Rect(20, 240, 90, 20), bCube);
-                    if (GUI.Button(new Rect(20, 450, 90, 20), "Create selected"))
+                    rCube = GUI.TextField(new Rect(20, 200 + 80, 90, 20), rCube);
+                    gCube = GUI.TextField(new Rect(20, 220 + 80, 90, 20), gCube);
+                    bCube = GUI.TextField(new Rect(20, 240 + 80, 90, 20), bCube);
+                    if (GUI.Button(new Rect(20, 450 + 80, 90, 20), "Create selected"))
                     {
                         pagman.Create(Camera.current.transform.position + Camera.current.transform.forward * 20);
                     }
-                    lol = GUI.TextField(new Rect(70, 360, 90, 20), lol);
-                    if (GUI.Button(new Rect(20, 360, 50, 20), "Circle"))
-                    {
-                        for (int i = 0; i < 90 * float.Parse(lol); i++)
-                        {
-                            selectionCube.transform.localScale = new Vector3(float.Parse(lol), 2, float.Parse(lol));
-                            // CreateCube();
-                            selectionCube.transform.Rotate(0, 1, 0);
-                        }
-                    }
-                    asdasda = GUI.TextField(new Rect(70, 380, 90, 20), asdasda);
-                    selectionCube.transform.localScale = new Vector3(float.Parse(asdasda), 2, float.Parse(asdasda));
+
+                    asdasda = GUI.TextField(new Rect(70, 380 + 80, 30, 20), asdasda);
+                    asdasda1 = GUI.TextField(new Rect(100, 380 + 80, 30, 20), asdasda1);
+                    asdasda2 = GUI.TextField(new Rect(130, 380 + 80, 30, 20), asdasda2);
+                    selectionCube.transform.localScale = new Vector3(float.Parse(asdasda), float.Parse(asdasda1), float.Parse(asdasda2));
                 }
                 else
                 {
@@ -1320,8 +1382,22 @@ namespace FallFactory
             ua = (UnityAction)(() => amogo.ChildByName("Options Menu").ChildByName("Confirm").SetActive(true));
             opt.ChildByName("Save Level").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
 
-            ua = (UnityAction)(Action)Load;
+            ua = (UnityAction)(() => 
+            { 
+                foreach (LevelObject o in loList)
+                {
+                    GameObject.Destroy(o.self);
+                    loList.Remove(o);
+                }
+                Load(); 
+            });
             opt.ChildByName("Load Level").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+
+            ua = (UnityAction)(() => amogo.ChildByName("Options Menu").ChildByName("Confirm").SetActive(true));
+            opt.ChildByName("Save Level").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+
+            ua = (UnityAction)(Action)DetailsMenu;
+            opt.ChildByName("Details").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
 
             try
             {
@@ -1385,6 +1461,7 @@ namespace FallFactory
             amogo.ChildByName("Timer").AddComponent<SpeedrunTimer>();
             amogo.ChildByName("Options Menu").SetActive(false);
             amogo.ChildByName("Options Menu").ChildByName("Confirm").SetActive(false);
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").SetActive(false);
             amogo.ChildByName("Object Selection").active = false;
 
             //Since every time the gameplay UI is needed so are the obstacles from assetbundle, we load those as well.
@@ -1441,8 +1518,8 @@ namespace FallFactory
                             go.transform.SetParent(okayge.ChildByName("Level Picker").transform);
                             go.transform.localScale = Vector2.one;
                             go.GetComponent<RectTransform>().anchoredPosition = new Vector3(temp.GetComponent<RectTransform>().anchoredPosition.x, (y * shift) + temp.GetComponent<RectTransform>().anchoredPosition.y, 0);
-                            go.ChildByName("Text").GetComponent<UnityEngine.UI.Text>().text = file.Name;
-                            //go.ChildByName("Text (1)").GetComponent<UnityEngine.UI.Text>().text = file.Name;
+                            go.ChildByName("Text").GetComponent<UnityEngine.UI.Text>().text = file.Name.Split('.')[0];
+                            go.ChildByName("Text (1)").GetComponent<UnityEngine.UI.Text>().text = file.Name.Split('.')[0];
 
                             Action act = () => MelonCoroutines.Start(PlayLevel(file.Name));
                             UnityAction ua = (UnityAction)act;
@@ -1528,6 +1605,70 @@ namespace FallFactory
         }
         #endregion
 
+        #region The entire Level Details functionality 
+
+        public void DetailsMenu()
+        {
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").SetActive(true);
+            UnityAction act = (UnityAction)(() => 
+            {
+                Racism();
+            });
+
+            UnityEngine.UI.Dropdown NoBitches = amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Stages").GetComponent<UnityEngine.UI.Dropdown>();
+            NoBitches.ClearOptions();
+
+            Il2CppSystem.Collections.Generic.List<string> NBlist = new Il2CppSystem.Collections.Generic.List<string>();
+            foreach (Stage yep in Stages)
+            {
+                NBlist.Add(yep.Name);
+            }
+            NoBitches.AddOptions(NBlist);
+
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Save").GetComponent<UnityEngine.UI.Button>().onClick.RemoveAllListeners();
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Save").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(act);
+
+            PropsObject daProperties = CurLevelObject();
+            
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Name").GetComponent<UnityEngine.UI.InputField>().text = 
+                (string)daProperties.Properties["Name"];
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Author").GetComponent<UnityEngine.UI.InputField>().text =
+                (string)daProperties.Properties["Author"];
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Difficulty").GetComponent<UnityEngine.UI.Dropdown>().value =
+                (int)daProperties.Properties["Difficulty"];
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Stages").GetComponent<UnityEngine.UI.Dropdown>().value =
+                (int)daProperties.Properties["StageID"];
+        }
+
+        void Racism()
+        {
+            PropsObject daProperties = CurLevelObject();
+            daProperties.Properties["Name"] =
+                    amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Name").GetComponent<UnityEngine.UI.InputField>().text;
+            daProperties.Properties["Author"] =
+                amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Author").GetComponent<UnityEngine.UI.InputField>().text;
+            daProperties.Properties["Difficulty"] =
+                amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Difficulty").GetComponent<UnityEngine.UI.Dropdown>().value;
+            daProperties.Properties["StageID"] =
+                amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Stages").GetComponent<UnityEngine.UI.Dropdown>().value;
+            daProperties.Update(globalGameStateClient);
+            daProperties.Save(loList);
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").SetActive(false);
+        }
+
+        public PropsObject CurLevelObject()
+        {
+            foreach (LevelObject lo in loList)
+            {
+                if(lo.GetType() == typeof(PropsObject))
+                {
+                    return (PropsObject)lo;
+                }
+            }
+            return (PropsObject)new PropsObject().Create(Vector3.zero);
+        }
+
+        #endregion
         static void PlayFMOD(string bankname, string trackname)
         {
             //I did the code for this method at literally 2 am

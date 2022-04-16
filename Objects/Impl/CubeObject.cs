@@ -71,6 +71,7 @@ namespace FallFactory
             MeshFilter = self.GetComponent<MeshFilter>();
 
             base.Update(ggsc);
+         //   self.AddComponent<Rigidbody>();
         }
 
         public override string SaveData()

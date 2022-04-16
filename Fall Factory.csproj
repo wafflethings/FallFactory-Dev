@@ -7,7 +7,7 @@
     <ProjectGuid>{139E9DAA-C4EC-4D69-8B7F-32AF01CDC009}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>FG_Level_Loader</RootNamespace>
+    <RootNamespace>Fall_Factory</RootNamespace>
     <AssemblyName>Fall Factory</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
@@ -49,6 +49,7 @@
     <Compile Include="Objects\Impl\FanObject.cs" />
     <Compile Include="Objects\Impl\GravityObject.cs" />
     <Compile Include="Objects\Impl\CylinderObject.cs" />
+    <Compile Include="Objects\Impl\PropsObject.cs" />
     <Compile Include="Objects\Impl\SlopeObject.cs" />
     <Compile Include="Objects\Impl\SlimeObject.cs" />
     <Compile Include="Objects\Impl\DeathObject.cs" />
@@ -64,6 +65,27 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="DiscordSDK\StorageManager.cs" />
     <Compile Include="DiscordSDK\StoreManager.cs" />
+    <Compile Include="Stages\Impl\S1_Clouds.cs" />
+    <Compile Include="Stages\Impl\S1_Skybox_BlueTiles.cs" />
+    <Compile Include="Stages\Impl\S1_Slime.cs" />
+    <Compile Include="Stages\Impl\S1_Terrain.cs" />
+    <Compile Include="Stages\Impl\S2_Clouds.cs" />
+    <Compile Include="Stages\Impl\S2_Skybox_PeachTiles.cs" />
+    <Compile Include="Stages\Impl\S2_Skybox_PinkTiles.cs" />
+    <Compile Include="Stages\Impl\S2_Terrain.cs" />
+    <Compile Include="Stages\Impl\S3_Clouds.cs" />
+    <Compile Include="Stages\Impl\S3_Skybox_LavenderTiles.cs" />
+    <Compile Include="Stages\Impl\S3_Slime.cs" />
+    <Compile Include="Stages\Impl\S3_Terrain.cs" />
+    <Compile Include="Stages\Impl\S4_Clouds.cs" />
+    <Compile Include="Stages\Impl\S4_Skybox_PurpleTiles.cs" />
+    <Compile Include="Stages\Impl\S4_Skybox_PurpOrangePinkGradient.cs" />
+    <Compile Include="Stages\Impl\S4_Slime.cs" />
+    <Compile Include="Stages\Impl\S5_Clouds.cs" />
+    <Compile Include="Stages\Impl\S5_Skybox_BluYellowGreenGradient.cs" />
+    <Compile Include="Stages\Impl\S5_Skybox_TreeBG.cs" />
+    <Compile Include="Stages\Impl\S5_Slime.cs" />
+    <Compile Include="Stages\Stage.cs" />
     <Compile Include="Utils.cs" />
   </ItemGroup>
   <ItemGroup>
