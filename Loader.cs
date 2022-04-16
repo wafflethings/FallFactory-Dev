@@ -1,6 +1,7 @@
 ﻿#region Imports
 using AudioConsts;
 using Events;
+using Fall_Factory.Components;
 using Fall_Factory.Stages;
 using FG.Common;
 using FG.Common.CMS;
@@ -161,6 +162,15 @@ namespace FallFactory
             new S5_Slime()
         };
 
+        string[] Difficulties =
+        {
+            "Easy",
+            "Normal",
+            "Hard",
+            "Very Hard",
+            "Impossible"
+        };
+
         //current page for the level select ui
         int curPage;
 
@@ -208,7 +218,7 @@ namespace FallFactory
             Verify();
 
             mainclass = this;
-
+            ClassInjector.RegisterTypeInIl2Cpp<StupidFuckingGravFix>();
             ClassInjector.RegisterTypeInIl2Cpp<KillPlayer>();
             ClassInjector.RegisterTypeInIl2Cpp<CheckPt>();
             ClassInjector.RegisterTypeInIl2Cpp<Interactor>();
@@ -352,6 +362,9 @@ namespace FallFactory
         }
         void OnMMClick()
         {
+            //Destroys the Fall Guys UI, so it doesn't cover FF's.
+            GameObject.Destroy(GameObject.Find("UICanvas_v2"));
+
             //Creates and DDOLs the object that manages Discord RPC.
             GameObject rpcGameObj = new GameObject();
             rpcGameObj.AddComponent<RPCHandler>();
@@ -396,9 +409,6 @@ namespace FallFactory
             act = () => { MelonCoroutines.Start(FFMainMenu_NotOnInit()); Time.timeScale = 1; };
             ua = (UnityAction)act;
             cool.ChildByName("Exit").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
-
-            //Destroys the Fall Guys UI, so it doesn't cover FF's.
-            GameObject.Destroy(GameObject.Find("UICanvas_v2"));
 
             //Finally, shows the FF main screen.
             ShowFFMainMenu();
@@ -976,19 +986,25 @@ namespace FallFactory
             }
         }
 
-        public System.Collections.IEnumerator EnableEditor(bool doSceneLoad)
+        public System.Collections.IEnumerator EnableEditor(bool doSceneLoad, Stage stage = null, bool shouldLoad = false)
         {
+            wipeScenes = false;
+
+            if (stage == null)
+            {
+                stage = Stages[0];
+            }
+
             MelonLogger.Msg("bruh");
             EnableLoading();
             isInGame = false;
-            wipeScenes = true;
             // enable editor mode. enables controls and does stuff to camera
             if (doSceneLoad)
             {
-                SceneManager.LoadScene("FallGuy_DodgeFall");
+                SceneManager.LoadScene(stage.Scene);
                 goDoEditor = true;
             }
-            while (SceneManager.GetActiveScene().name != "FallGuy_DodgeFall")
+            while (SceneManager.GetActiveScene().name != stage.Scene)
             {
                 yield return new WaitForSeconds(0.1f);
             }
@@ -1002,9 +1018,12 @@ namespace FallFactory
             LoadFromAssetbundle();
             try
             {
-                GameObject.Destroy(GameObject.Find("----------------GAMEPLAY"));
-                GameObject.Destroy(GameObject.Find("----------------ENVIRONMENT"));
+                stage.Clean();
             } catch { }
+            if(shouldLoad)
+            {
+                Load();
+            }
             loading.SetActive(false);
         }
 
@@ -1402,9 +1421,9 @@ namespace FallFactory
             try
             {
                 ua = (UnityAction)(() => { Save(); amogo.ChildByName("Options Menu").ChildByName("Confirm").SetActive(false); });
-                GameObject.Find("Yeah").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+                amogo.ChildByName("Options Menu").ChildByName("Confirm").ChildByName("Yeah").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
                 ua = (UnityAction)(() => amogo.ChildByName("Options Menu").ChildByName("Confirm").SetActive(false));
-                GameObject.Find("Nah").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+                amogo.ChildByName("Options Menu").ChildByName("Confirm").ChildByName("Nah").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
             } catch { }
 
             try
@@ -1518,8 +1537,37 @@ namespace FallFactory
                             go.transform.SetParent(okayge.ChildByName("Level Picker").transform);
                             go.transform.localScale = Vector2.one;
                             go.GetComponent<RectTransform>().anchoredPosition = new Vector3(temp.GetComponent<RectTransform>().anchoredPosition.x, (y * shift) + temp.GetComponent<RectTransform>().anchoredPosition.y, 0);
-                            go.ChildByName("Text").GetComponent<UnityEngine.UI.Text>().text = file.Name.Split('.')[0];
-                            go.ChildByName("Text (1)").GetComponent<UnityEngine.UI.Text>().text = file.Name.Split('.')[0];
+                            go.ChildByName("LegacyLabel").GetComponent<UnityEngine.UI.Text>().text = file.Name + "\n(No metadata?)";
+                            go.ChildByName("LegacyLabel (1)").GetComponent<UnityEngine.UI.Text>().text = file.Name + "\n(No metadata?)";
+
+                            go.ChildByName("LevelName").GetComponent<UnityEngine.UI.Text>().text = "";
+                            go.ChildByName("LevelName (1)").GetComponent<UnityEngine.UI.Text>().text = "";
+
+                            go.ChildByName("Author").GetComponent<UnityEngine.UI.Text>().text = "";
+                            go.ChildByName("Author (1)").GetComponent<UnityEngine.UI.Text>().text = "";
+
+                            go.ChildByName("Difficulty").GetComponent<UnityEngine.UI.Text>().text = "";
+                            go.ChildByName("Difficulty (1)").GetComponent<UnityEngine.UI.Text>().text = "";
+
+                            string firstLine = File.ReadLines(file.FullName).First();
+                            if(File.ReadLines(file.FullName).First().Split('|')[0].Equals("LEVELPROPERTIES"))
+                            {
+                                go.ChildByName("LegacyLabel").GetComponent<UnityEngine.UI.Text>().text = "";
+                                go.ChildByName("LegacyLabel (1)").GetComponent<UnityEngine.UI.Text>().text = "";
+
+                                string levelname = firstLine.Split('|')[1];
+                                string author = firstLine.Split('|')[2];
+                                string diff = Difficulties[int.Parse(firstLine.Split('|')[3])];
+
+                                go.ChildByName("LevelName").GetComponent<UnityEngine.UI.Text>().text = levelname;
+                                go.ChildByName("LevelName (1)").GetComponent<UnityEngine.UI.Text>().text = levelname;
+
+                                go.ChildByName("Author").GetComponent<UnityEngine.UI.Text>().text = author;
+                                go.ChildByName("Author (1)").GetComponent<UnityEngine.UI.Text>().text = author;
+
+                                go.ChildByName("Difficulty").GetComponent<UnityEngine.UI.Text>().text = diff;
+                                go.ChildByName("Difficulty (1)").GetComponent<UnityEngine.UI.Text>().text = diff;
+                            }
 
                             Action act = () => MelonCoroutines.Start(PlayLevel(file.Name));
                             UnityAction ua = (UnityAction)act;
@@ -1609,21 +1657,33 @@ namespace FallFactory
 
         public void DetailsMenu()
         {
+
             amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").SetActive(true);
+            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Confirm").SetActive(false);
             UnityAction act = (UnityAction)(() => 
             {
                 Racism();
             });
 
-            UnityEngine.UI.Dropdown NoBitches = amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Stages").GetComponent<UnityEngine.UI.Dropdown>();
-            NoBitches.ClearOptions();
+            UnityEngine.UI.Dropdown StageDropdown = amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Stages").GetComponent<UnityEngine.UI.Dropdown>();
+            StageDropdown.ClearOptions();
 
-            Il2CppSystem.Collections.Generic.List<string> NBlist = new Il2CppSystem.Collections.Generic.List<string>();
+            Il2CppSystem.Collections.Generic.List<string> SDlist = new Il2CppSystem.Collections.Generic.List<string>();
             foreach (Stage yep in Stages)
             {
-                NBlist.Add(yep.Name);
+                SDlist.Add(yep.Name);
             }
-            NoBitches.AddOptions(NBlist);
+            StageDropdown.AddOptions(SDlist);
+
+            UnityEngine.UI.Dropdown DiffsDropdown = amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Difficulty").GetComponent<UnityEngine.UI.Dropdown>();
+            DiffsDropdown.ClearOptions();
+
+            Il2CppSystem.Collections.Generic.List<string> DDlist = new Il2CppSystem.Collections.Generic.List<string>();
+            foreach (string yep in Difficulties)
+            {
+                DDlist.Add(yep);
+            }
+            DiffsDropdown.AddOptions(DDlist);
 
             amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Save").GetComponent<UnityEngine.UI.Button>().onClick.RemoveAllListeners();
             amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Save").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(act);
@@ -1643,6 +1703,13 @@ namespace FallFactory
         void Racism()
         {
             PropsObject daProperties = CurLevelObject();
+            MelonLogger.Msg((int)daProperties.Properties["StageID"] + "yes" + amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Stages").GetComponent<UnityEngine.UI.Dropdown>().value);
+            bool HasThingyChanged = 
+                (int)daProperties.Properties["StageID"] != 
+                amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Stages").GetComponent<UnityEngine.UI.Dropdown>().value;
+
+
+
             daProperties.Properties["Name"] =
                     amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Name").GetComponent<UnityEngine.UI.InputField>().text;
             daProperties.Properties["Author"] =
@@ -1651,9 +1718,32 @@ namespace FallFactory
                 amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Difficulty").GetComponent<UnityEngine.UI.Dropdown>().value;
             daProperties.Properties["StageID"] =
                 amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Stages").GetComponent<UnityEngine.UI.Dropdown>().value;
+            MelonLogger.Msg("floppa");
             daProperties.Update(globalGameStateClient);
+            MelonLogger.Msg("floppa1");
             daProperties.Save(loList);
-            amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").SetActive(false);
+            MelonLogger.Msg("floppa2");
+
+            if (HasThingyChanged)
+            {
+                GameObject confirm = amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").ChildByName("Confirm");
+                MelonLogger.Msg(confirm.active + "conf active");
+                confirm.SetActive(true);
+
+                confirm.ChildByName("Yeah").GetComponent<UnityEngine.UI.Button>().onClick.RemoveAllListeners();
+                confirm.ChildByName("Nah").GetComponent<UnityEngine.UI.Button>().onClick.RemoveAllListeners();
+
+                confirm.ChildByName("Yeah").GetComponent<UnityEngine.UI.Button>().onClick.RemoveAllListeners();
+
+                UnityAction ua = (Action)(() => { amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").SetActive(false); });
+                confirm.ChildByName("Nah").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+
+                ua = (Action)(() => { Save(); MelonLogger.Msg("bruj"); MelonCoroutines.Start(EnableEditor(true, Stages[(int)daProperties.Properties["StageID"]], true)); });
+                confirm.ChildByName("Yeah").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
+            } else
+            {
+                amogo.ChildByName("Options Menu").ChildByName("DetailsMenu").SetActive(false);
+            }
         }
 
         public PropsObject CurLevelObject()

@@ -34,6 +34,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Components\OnClick.cs" />
+    <Compile Include="Components\StupidFuckingGravFix.cs" />
     <Compile Include="DiscordSDK\ActivityManager.cs" />
     <Compile Include="Components\CheckPt.cs" />
     <Compile Include="Components\Interactor.cs" />
