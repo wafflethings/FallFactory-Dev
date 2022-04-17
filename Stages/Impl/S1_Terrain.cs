@@ -14,13 +14,13 @@ namespace Fall_Factory.Stages
         public S1_Terrain()
         {
             Name = "S1: Terrain";
-            Scene = "FallGuy_DoorDash";
+            Scene = "FallGuy_Hoops_01";
         }
 
         public override void Clean()
         {
             base.Clean();
-            foreach (GameObject go in GameObject.Find("----------------ENVIRONMENT").ChildrenList())
+            foreach (GameObject go in GameObject.Find("----------------ENVIRONMENT").ChildByName("STATIC(All environment in here will be lightmap)").ChildrenList())
             {
                 if (go.name != "PB_FallGuy_BackGround_Terrain")
                 {
@@ -34,6 +34,7 @@ namespace Fall_Factory.Stages
                 }
             }
 
+            GameObject.Destroy(GameObject.Find("DYNAMIC(Non gameplay moving environment)"));
             GameObject.Destroy(GameObject.Find("----------------GAMEPLAY"));
         }
     }

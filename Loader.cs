@@ -72,8 +72,6 @@ namespace FallFactory
 
         bool goDoEditor = false;
 
-        // this is set to true if scenes should be wiped when loaded in to
-        bool wipeScenes = true;
         Scene beforePreload; // the scene to come back for after preload
         Scene midPreload; // the scene you load into
         bool doSceneLoad = false; // should the preload stuff happen onsceneload
@@ -295,36 +293,20 @@ namespace FallFactory
                 selectionCube.transform.position = Camera.current.transform.position + Camera.current.transform.forward * 20;
                 selectionCube.transform.localScale = new Vector3(2, 2, 2);
             } catch { }
-            inttest++;
-            MelonLogger.Msg("among " + inttest);
             loList.Clear();
 
             inEditor = false;
-            inttest++;
-            MelonLogger.Msg("among " + inttest);
             if (goDoEditor)
             {
                 MelonCoroutines.Start(EnableEditor(false));
                 goDoEditor = false;
                 selectionCube.active = true;
             }
-            inttest++;
-            MelonLogger.Msg("among " + inttest);
-
-            if (wipeScenes)
-            {
-                GameObject.Destroy(GameObject.Find("----------------GAMEPLAY"));
-                GameObject.Destroy(GameObject.Find("----------------ENVIRONMENT"));
-            }
-            inttest++;
-            MelonLogger.Msg("among " + inttest);
 
             if (doSceneLoad)
             {
                 PreloadSceneLoad();
             }
-            inttest++;
-            MelonLogger.Msg("among " + inttest);
             Camera.current.gameObject.AddComponent<Interactor>();
 
             try
@@ -356,7 +338,7 @@ namespace FallFactory
             {
                 if(mod != this || MelonHandler.Mods.Count > 1)
                 {
-               //     Application.Quit();
+                  //  Application.Quit();
                 }
             }
         }
@@ -497,7 +479,6 @@ namespace FallFactory
             //Set metadata - what level we're in, if we're in editor, and tell FF whether it should clear scenes of objects on load.
             levelSelected = filen;
             inEditor = false;
-            wipeScenes = true;
 
             int StageID = 0;
             string theScene = "FallGuy_DodgeFall";
@@ -506,8 +487,6 @@ namespace FallFactory
                 StageID = int.Parse(File.ReadLines(Path.Combine(levelsPath, levelSelected)).First().Split('|')[4]);
                 theScene = Stages[StageID].Scene;
             } catch { }
-
-            wipeScenes = false;
 
             SceneManager.LoadScene(theScene);
             yield return new WaitForSeconds(1f);
@@ -615,7 +594,19 @@ namespace FallFactory
                     selectionCube.transform.position = Camera.current.transform.position + Camera.current.transform.forward * 20f;
                 } catch { }
 
-                float movementSpeed = 1f * float.Parse(asdasda) / 2;
+                float FatJump = ((Camera.main.fieldOfView - 200) / 20) * 1.5f;
+
+                if (Input.GetAxis("Mouse ScrollWheel") > 0 && Camera.main.fieldOfView + (int)FatJump < 179)
+                {
+                    Camera.main.fieldOfView += (int)FatJump;
+                }
+
+                if (Input.GetAxis("Mouse ScrollWheel") < 0 && Camera.main.fieldOfView-(int)FatJump > 1)
+                {
+                    Camera.main.fieldOfView -= (int)FatJump;
+                }
+
+                float movementSpeed = 2f;
                 if (Input.GetKeyDown(KeyCode.C))
                 {
                     rottype = RotationTypes.X;
@@ -818,7 +809,7 @@ namespace FallFactory
             }
         }
 
-        public static void Load()
+        public static void Load(bool FromLoadSceneButton = false)
         {
             string err = "**--- Fall Factory Error Report ---**";
             string lastLine = "NO LAST LINE DONE - SEND FULL FILE";
@@ -853,6 +844,15 @@ namespace FallFactory
                     {
                         string[] argList = readLine.Split('|');
                         lastLine = readLine;
+
+                        if (inEditor && FromLoadSceneButton)
+                        {
+                            if(argList[0] == "LEVELPROPERTIES")
+                            {
+                                MelonCoroutines.Start(Loader.mainclass.EnableEditor(true, mainclass.Stages[int.Parse(argList[4])], true));
+                                return;
+                            }
+                        }
 
                         #region IMPORTANT PART - Object registry
                         if (argList[0] == "LEVELPROPERTIES")
@@ -988,8 +988,6 @@ namespace FallFactory
 
         public System.Collections.IEnumerator EnableEditor(bool doSceneLoad, Stage stage = null, bool shouldLoad = false)
         {
-            wipeScenes = false;
-
             if (stage == null)
             {
                 stage = Stages[0];
@@ -1080,7 +1078,6 @@ namespace FallFactory
             preloadScene = scene;
             preloadSaveName = saveName;
 
-            wipeScenes = false;
             beforePreload = SceneManager.GetActiveScene();
             SceneManager.LoadScene(preloadScene, LoadSceneMode.Additive);
             doSceneLoad = true;
@@ -1408,7 +1405,7 @@ namespace FallFactory
                     GameObject.Destroy(o.self);
                     loList.Remove(o);
                 }
-                Load(); 
+                Load(true); 
             });
             opt.ChildByName("Load Level").GetComponent<UnityEngine.UI.Button>().onClick.AddListener(ua);
 

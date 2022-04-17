@@ -48,6 +48,7 @@ namespace FallFactory
                 oc.myLo = this;
             }
 
+      //      self.transform.position += new Vector3(0, 100, 0);
      //       GameObject amongUs = GameObject.CreatePrimitive(PrimitiveType.Cube);
    ///         amongUs.transform.parent = MeshFilter.gameObject.transform;
    // //        amongUs.name = "ColBox";
