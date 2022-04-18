@@ -329,16 +329,14 @@ namespace FallFactory
 
         public void Verify()
         {
-        //    if((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds > 1645315200)
-         //   {
-         //       Application.Quit();
-        //    }
+            //    if((int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds > 1645315200)
+        //    { }
 
             foreach (MelonMod mod in MelonHandler.Mods) 
             {
                 if(mod != this || MelonHandler.Mods.Count > 1)
                 {
-                  //  Application.Quit();
+                    Application.Quit();
                 }
             }
         }
@@ -534,6 +532,7 @@ namespace FallFactory
 
         public override void OnUpdate()
         {
+
             if (Input.GetKeyDown(KeyCode.F6))
             {
                 OldUI = !OldUI;
@@ -592,6 +591,7 @@ namespace FallFactory
                     selectionCube.active = true;
                     selectionCube.GetComponent<Renderer>().enabled = false;
                     selectionCube.transform.position = Camera.current.transform.position + Camera.current.transform.forward * 20f;
+                    selectionCube.transform.position -= new Vector3(0, 0.4f, 0);
                 } catch { }
 
                 float FatJump = ((Camera.main.fieldOfView - 200) / 20) * 1.5f;
@@ -606,7 +606,7 @@ namespace FallFactory
                     Camera.main.fieldOfView -= (int)FatJump;
                 }
 
-                float movementSpeed = 2f;
+                float movementSpeed = 1f;
                 if (Input.GetKeyDown(KeyCode.C))
                 {
                     rottype = RotationTypes.X;
