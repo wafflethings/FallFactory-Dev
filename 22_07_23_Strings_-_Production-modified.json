@@ -31044,6 +31044,15 @@
     },
     {
       "dlc_item": {
+        "path": "/1003782512365019229/SPOILER_Anniversary_Party_1.png",
+        "version": "1657632279",
+        "filesize": 64999,
+        "base": "https://cdn.discordapp.com/attachments/815433993893576764"
+      },
+      "id": "test_dlc_img_wafl"
+    },
+    {
+      "dlc_item": {
         "path": "/1657883940/uploads/bundle_1x2_bottom_ss1_sif_socksbasic_02.png",
         "version": "1657883940",
         "filesize": 62332,
@@ -197730,7 +197739,7 @@
           "xp_awarded": 100
         },
         {
-          "goal_id": "play_team_rounds_anniversary",
+          "goal_id": "play_team_rounds_2_anniversary",
           "xp_awarded": 100
         },
         {
@@ -197747,7 +197756,7 @@
         }
       ],
       "tool_tip_image": "ui_liveevents_clan_of_yeetus_tooltip",
-      "background_image": "ui_liveevents_clan_of_yeetus_background",
+      "background_image": "test_dlc_img_wafl",
       "promotional_image": "ui_liveevents_clan_of_yeetus_costume",
       "reward_icon_image": "ui_liveevents_clan_of_yeetus_icon",
       "ui_detail_colour": "colour.challenges_purple",
@@ -201287,11 +201296,11 @@
       "id": "challenge_desc_hilaria_06"
     },
     {
-      "text": "WAFFLE FIX THIS",
+      "text": "Celebrate the party and emote {0} times",
       "id": "challenge_desc_le_anniversary_01"
     },
     {
-      "text": "WAFFLE FIX THIS TOO",
+      "text": "Hug another bean",
       "id": "challenge_desc_le_anniversary_02"
     },
     {
@@ -206827,7 +206836,7 @@
       "id": "large_kudos_bundle"
     },
     {
-      "text": "2ND BIRTHDAY BASH",
+      "text": "BIRTHDAY BASH",
       "id": "le_ss1_anniversary_event_title"
     },
     {
