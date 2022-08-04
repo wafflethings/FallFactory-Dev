@@ -31071,6 +31071,15 @@
     },
     {
       "dlc_item": {
+        "path": "/1004886373393768498/ss1_anni_promo.png",
+        "version": "1657632279",
+        "filesize": 64999,
+        "base": "https://cdn.discordapp.com/attachments/727956051156271175"
+      },
+      "id": "ss1_anni_promo"
+    },
+    {
+      "dlc_item": {
         "path": "/1657883940/uploads/bundle_1x2_bottom_ss1_sif_socksbasic_02.png",
         "version": "1657883940",
         "filesize": 62332,
@@ -197775,7 +197784,7 @@
       ],
       "tool_tip_image": "ui_liveevents_clan_of_yeetus_tooltip",
       "background_image": "ss1_anni_bg",
-      "promotional_image": "bundle_1x2_bagcrown_02",
+      "promotional_image": "ss1_anni_promo",
       "reward_icon_image": "ss1_anni_token",
       "ui_detail_colour": "colour.challenges_purple",
       "milestones": [
