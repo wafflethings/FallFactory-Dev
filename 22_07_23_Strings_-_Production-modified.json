@@ -72103,7 +72103,7 @@
           },
           {
             "type": "localised",
-            "localised_value": "localised_strings.show_name_anniversary"
+            "localised_value": "localised_strings.show_title_anniversary"
           }
         ],
         "id": "carry_any_30s_anniversary"
@@ -74012,7 +74012,7 @@
           },
           {
             "type": "localised",
-            "localised_value": "localised_strings.show_name_anniversary"
+            "localised_value": "localised_strings.show_title_anniversary"
           }
         ],
         "id": "gold_2_anniversary"
@@ -74348,7 +74348,7 @@
           },
           {
             "type": "localised",
-            "localised_value": "localised_strings.show_name_anniversary"
+            "localised_value": "localised_strings.show_title_anniversary"
           }
         ],
         "id": "play_5_race_rounds_anniversary"
@@ -74962,7 +74962,7 @@
         "description_parameters": [
           {
             "type": "localised",
-            "localised_value": "localised_strings.show_name_anniversary"
+            "localised_value": "localised_strings.show_title_anniversary"
           }
         ],
         "id": "play_show_anniversary"
@@ -75149,7 +75149,7 @@
           },
           {
             "type": "localised",
-            "localised_value": "localised_strings.show_name_anniversary"
+            "localised_value": "localised_strings.show_title_anniversary"
           }
         ],
         "id": "play_team_rounds_2_anniversary"
@@ -76949,7 +76949,7 @@
         "description_parameters": [
           {
             "type": "localised",
-            "localised_value": "localised_strings.show_name_anniversary"
+            "localised_value": "localised_strings.show_title_anniversary"
           }
         ],
         "id": "reach_final_round_2_anniversary"
@@ -77576,7 +77576,7 @@
           },
           {
             "type": "localised",
-            "localised_value": "localised_strings.show_name_anniversary"
+            "localised_value": "localised_strings.show_title_anniversary"
           }
         ],
         "id": "reach_round_3_2_anniversary"
@@ -78070,7 +78070,7 @@
           },
           {
             "type": "localised",
-            "localised_value": "localised_strings.show_name_anniversary"
+            "localised_value": "localised_strings.show_title_anniversary"
           }
         ],
         "id": "run_distance_anniversary_1k"
@@ -222684,7 +222684,7 @@
           "round_index": null,
           "round_qualified": null,
           "qualified_player_count": null,
-          "show_id": "event_anniversary_2022",
+          "show_id": "event_anniversary_season_1_0408_to_0808_2022",
           "is_private_lobby": false,
           "costume_faceplate": null,
           "costume_upper": null,
@@ -223299,7 +223299,7 @@
           "round_index": null,
           "round_qualified": null,
           "qualified_player_count": null,
-          "show_id": "event_anniversary_2022",
+          "show_id": "event_anniversary_season_1_0408_to_0808_2022",
           "is_private_lobby": null,
           "costume_faceplate": null,
           "costume_upper": null,
